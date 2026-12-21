@@ -10,7 +10,17 @@ assert.equal(manifest.short_name,manifest.name);
 assert(!Object.hasOwn(manifest,'id'));
 assert.match(html,/<title>CubeMage · 3×3 Cube Coach<\/title>/);
 assert.match(html,/apple-mobile-web-app-title" content="CubeMage"/);
-assert.match(html,/class="wordmark">.*CubeMage<\/div>/);
+assert.match(html,/class="wordmark">\s*<img [^>]+>CubeMage\s/);
+const project=html.match(/<div class="project-links" id="project-links">([\s\S]*?)<\/div>/)[1];
+const links=[...project.matchAll(/<a ([^>]+)>/g)].map(match=>match[1]);
+assert.deepEqual(links.map(attrs=>attrs.match(/href="([^"]+)"/)[1]),[
+  'https://github.com/nat-n/CubeMage','https://www.buymeacoffee.com/natn'
+]);
+for(const attrs of links){
+  assert.match(attrs,/target="_blank"/);
+  assert.match(attrs,/rel="noopener noreferrer"/);
+  assert.match(attrs,/aria-label="[^"]+"/);
+}
 assert.ok(manifest.icons.some(i=>i.src==='icons/cubemage-512.png'));
 assert.equal(manifest.scope,'./');assert.equal(manifest.start_url,'./');
 assert.match(html,/rel="manifest" href="manifest.webmanifest"/);
