@@ -68,6 +68,9 @@ em{width:1px;height:20px;display:block;background:#dadbe7}
 .controls button:last-child svg:last-child{width:14px}
 .controls button[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
 .controls button[aria-expanded=true]{background:var(--soft);color:var(--purple)}
+main[aria-busy=true] #cube{cursor:progress}
+main[aria-busy=true] #coach{opacity:.45}
+main[aria-busy=true] [data-act=scramble]{background:var(--soft);color:var(--deep);cursor:progress}
 #pad{position:absolute;bottom:80px;z-index:4;border:1px solid var(--line);background:white;border-radius:18px;padding:16px;box-shadow:0 12px 42px #2927461a;width:min(100%,426px)}
 #pad .line{margin-bottom:10px;height:30px}
 #pad .line .icon{width:32px;height:30px;min-height:30px}
@@ -463,7 +466,7 @@ dialog[data-page=settings] .heading{margin:0;padding:18px var(--edge) 14px;borde
 .settings-list .setting span{min-width:0;line-height:1.36;overflow-wrap:anywhere}
 .settings-list .switch{margin:0}
 .settings-list .segment{min-width:0}
-.settings-list .segment button{min-width:0;flex:1;min-height:38px;padding:0 10px}
+.settings-list .segment button{min-width:44px;flex:1;min-height:38px;padding:0 8px}
 .settings-list .project-links{justify-content:center;flex-wrap:wrap;gap:0 10px;padding-block:4px;border-top:1px solid var(--line);font-size:14px}
 .settings-list .project-links a{position:relative;padding-inline:6px;gap:7px}
 .settings-list .project-links svg{width:18px;height:18px}
