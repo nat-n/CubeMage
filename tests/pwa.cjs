@@ -25,6 +25,22 @@ assert.ok(manifest.icons.some(i=>i.src==='icons/cubemage-512.png'));
 assert.equal(manifest.scope,'./');assert.equal(manifest.start_url,'./');
 assert.match(html,/rel="manifest" href="manifest.webmanifest"/);
 assert.match(html,/rel="apple-touch-icon".*apple-touch-icon.png/);
+// Run the analytics bootstrap without contacting Plausible during tests.
+const analytics=html.split('</head>')[0].match(/<script>([^<]*plausible\.init[^<]*)<\/script>/)[1];
+for(const hostname of ['cubemage.natn.io','localhost','preview.chatgpt.site']){
+  const scripts=[],page={location:{hostname},document:{
+    createElement:tag=>({tag}),head:{append:script=>scripts.push(script)}
+  }};
+  page.window=page;
+  vm.runInNewContext(analytics,page);
+  if(hostname==='cubemage.natn.io'){
+    assert.deepEqual(scripts,[{tag:'script',async:true,src:'https://plausible.io/js/pa-PzuaVDiGRZwab9ieVgkyK.js'}]);
+    assert.deepEqual(Object.keys(page.plausible.o),[]);
+  }else{
+    assert.equal(scripts.length,0);
+    assert.equal(page.plausible,undefined);
+  }
+}
 assert.equal(read('sw.js'),build.content(),'Refresh the release with node tools/pwa.cjs');
 for(const size of [192,512])assert(manifest.icons.some(i=>i.sizes===size+'x'+size&&i.purpose==='any'));
 assert(manifest.icons.some(i=>i.purpose==='maskable'));
