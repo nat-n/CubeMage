@@ -2,7 +2,7 @@
 // media, puzzle history, platform endpoints or third-party requests.
 'use strict';
 /* release */
-const VERSION="e5d5155d4c81cbc3";
+const VERSION="28ae4f1efa2dd4ee";
 const FILES=[
  "app.js",
  "ar-geometry.js",
