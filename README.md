@@ -1,8 +1,8 @@
 # CubeMage
 
-Learn to solve a 3×3 cube with a coach that follows your moves.
+Learn to solve a 3×3 cube with a coach that follows your moves, with different coaching modes, using a virtual cube or your own cube via Augmented Reality.
 
-Practise on the virtual cube, or scan a physical cube one face at a time. **Camera** draws turn cues over live video. **Twin** shows the same puzzle from the player's side. Switch views during a session without repeating the scan.
+Practise on the virtual cube, or scan a physical cube with your camera. **AR** mode overlays hints over live video. **Twin** mode shows the state of your physical cube on the virtual cube.
 
 **Guide** explains the current goal. **Demonstrate** walks through a teaching sequence. **Solve** looks for a shortest solution, with **Quick solve** available when you want to start turning sooner.
 
