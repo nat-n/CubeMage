@@ -7,6 +7,20 @@ const button=(text,act,cls='primary',rest='')=>'<button data-act="'+act+'" class
 const smallButton=(name,title,act)=>button(icon(name),act,'icon','aria-label="'+title+'" title="'+title+'"');
 const pretty=m=>m.replace("'","′");
 const dialog=$('#modal');
+const projectToggle=$('#project-toggle');
+const projectLinks=$('#project-links');
+const linksOpen=()=>projectToggle.getAttribute('aria-expanded')==='true';
+function closeLinks(){
+ if(linksOpen())projectToggle.setAttribute('aria-expanded','false')
+}
+projectToggle.onclick=()=>projectToggle.setAttribute('aria-expanded',String(!linksOpen()));
+projectLinks.onclick=closeLinks;
+function dismissLinks(event){
+ if(linksOpen()&&!event.target.closest('.wordmark'))closeLinks()
+}
+document.addEventListener('pointerdown',dismissLinks);
+document.addEventListener('focusin',dismissLinks);
+window.addEventListener('resize',()=>{if(linksOpen()&&!projectToggle.offsetWidth)closeLinks()});
 const demo="B' D2 L' F2 R2 F' R F U F' L2 U' L2 B L2 D' L U'";
 const prefs=readLocal('prefs',{letters:true,speed:1,guide:true});
 prefs.markers??=true;
@@ -228,7 +242,7 @@ function settings(){
  const switches=[['letters','Show face letters'],['guide','Show direction before coach turns'],['markers','Mark the piece and target slot']];
  modal('Settings','<div class="settings-list"><div class="setting speed-setting"><span>Turn speed</span><div class="segment" role="group" aria-label="Turn speed">'+speeds+'</div></div>'+
  switches.map(([k,label])=>'<label class="setting"><span>'+label+'</span><input type="checkbox" class="switch" id="'+k+'" '+(prefs[k]?'checked':'')+'></label>').join('')+
- '<div id="install-row">'+CubeMageInstall.row()+'</div></div>'+
+ '<div id="install-row">'+CubeMageInstall.row()+'</div><div class="project-links">'+projectLinks.innerHTML+'</div></div>'+
  '<div class="dialogfoot">'+button(icon('CircleHelp')+'How to play','help','neutral')+button('Done','close')+'</div>','settings');
  for(let [k] of switches)$('#'+k).onchange=e=>{prefs[k]=e.target.checked;storeLocal('prefs',prefs);updateMarkers();view.draw()}
 }
@@ -333,6 +347,9 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-act]');if(b&
 document.addEventListener('keydown',e=>{
  if(dialog.open||e.altKey||e.target?.tagName==='SELECT'||e.target?.tagName==='INPUT')return;
  const k=e.key.toUpperCase();
+ if(linksOpen()&&k==='ESCAPE'){
+   e.preventDefault();closeLinks();projectToggle.focus();return
+ }
  if(study){
    if(k==='ESCAPE')studyAction('exit-study');
    if(k==='ARROWRIGHT'||k==='ARROWLEFT'){e.preventDefault();studyAction('walk',k==='ARROWRIGHT'?'next':'back')}
