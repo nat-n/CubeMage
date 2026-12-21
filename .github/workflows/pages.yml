@@ -45,6 +45,19 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Check Pages publishing source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          settings="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/settings/pages"
+          if site=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq '{build_type, cname, https_enforced}'); then
+            echo "$site"
+            if [[ $(jq -r .build_type <<<"$site") == legacy ]]; then
+              echo "::warning::Pages is configured for a branch. Select GitHub Actions under Build and deployment at $settings."
+            fi
+          else
+            echo "::warning::Check Pages availability and select GitHub Actions at $settings. Re-run this job after enabling Pages."
+          fi
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
