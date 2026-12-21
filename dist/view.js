@@ -65,6 +65,29 @@ function inside(x,y,pts){
 }
 const mix=(a,b,k)=>a.map((v,i)=>v*(1-k)+b[i]*k);
 const ease=t=>t<.5?4*t**3:1-(-2*t+2)**3/2;
+const turnAngle=m=>m[1]==='2'?-Math.PI:m[1]==="'"?Math.PI/2:-Math.PI/2;
+// Paint at the browser's frame rate, but don't make playback wait for a
+// late frame after the allotted time. The caller can also finish early.
+function playTimeline(ms,paint,complete){
+  const start=performance.now();
+  let raf,finished=false;
+  function finish(){
+    if(finished)return;
+    finished=true;
+    cancelAnimationFrame(raf);clearTimeout(deadline);
+    complete()
+  }
+  function tick(now){
+    if(finished)return;
+    const elapsed=Math.max(0,now-start);
+    if(elapsed>=ms)return finish();
+    paint(elapsed);
+    raf=requestAnimationFrame(tick)
+  }
+  const deadline=setTimeout(finish,ms);
+  raf=requestAnimationFrame(tick);
+  return finish
+}
 class CubeView{
   constructor(el,read,opts,passive=false){
     this.el=el;this.ctx=el.getContext('2d');this.read=read;this.opts=opts;this.frame=home();
@@ -98,7 +121,7 @@ class CubeView{
       const shadow=document.getElementById('shadow');
       shadow.style.width=s*4.45+'px';shadow.style.height=s*.61+'px';shadow.style.top=(this.h*.486+s*2.19)+'px'
     }
-    let colors=this.read(),axis=this.spin&&normal[this.spin.m[0]];
+    let colors=this.spin?.colors??this.read(),axis=this.spin&&normal[this.spin.m[0]];
     const slice=axis&&sliceTurns[this.spin.m[0]];
     const groups=cubies.map(item=>{
       let moving=axis&&dot(item.p,axis)===(slice?0:1);
@@ -169,15 +192,14 @@ class CubeView{
   }
   async animate(fn,ms){
     if(!ms){fn(1);this.draw();return}
-    const start=performance.now();
-    return new Promise(done=>{
-      const tick=t=>{let p=Math.min(1,Math.max(0,(t-start)/ms));fn(ease(p));this.draw();p<1?requestAnimationFrame(tick):done()};
-      requestAnimationFrame(tick)
-    })
+    return new Promise(done=>playTimeline(ms,
+      t=>{fn(ease(t/ms));this.draw()},
+      ()=>{fn(1);this.draw();done()}
+    ))
   }
   async turn(m,ms,start=0,cancel=false){
     this.hint=null;
-    const end=cancel?0:m[1]==='2'?-Math.PI:m[1]==="'"?Math.PI/2:-Math.PI/2;
+    const end=cancel?0:turnAngle(m);
     await this.animate(k=>{this.spin={m,a:start+(end-start)*k}},ms);
     this.spin=null;
     if(!cancel&&sliceTurns[m[0]])this.frame=this.frame.map(row=>rot(row,normal[m[0]],-end))

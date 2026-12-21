@@ -77,7 +77,7 @@ function controlTimer(reset){
  if(goalMet||cube.isSolved()){ $('#guidance').innerHTML=finishedHTML();if(ar)arCoach() }
 }
 setInterval(tick,300);
-function start(c,title,chosen=-1,backup=true,options={}){
+function start(c,title,chosen=-1,backup=true,{keepView=false,...options}={}){
  if(ar&&!ar.applying)exitAR(false);
  stopAuto();closeDialog();hidePad();
  if(backup&&active){
@@ -88,7 +88,10 @@ function start(c,title,chosen=-1,backup=true,options={}){
  hint=solvePlan(c);
  active.aim=prefs.mode==='assess'?6:targetFor(hint.stage,currentMethod());goalMet=met();
  ticking=false;
- if(view){view.frame=selectedLesson()&&hint.stage>=3?frame([.52,-1.15,.68]):home();view.hint=null;view.spin=null;render()}
+ if(view){
+   if(!keepView)view.frame=selectedLesson()&&hint.stage>=3?frame([.52,-1.15,.68]):home();
+   view.hint=null;view.spin=null;render()
+ }
  save()
 }
 function restore(a){
@@ -133,6 +136,10 @@ function render(){
 }
 function delay(ms){return new Promise(r=>setTimeout(r,ms))}
 const speed=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?0:1/prefs.speed;
+// At 1× a guided quarter turn takes 900 ms (formerly 1350). Cut the
+// quiet gap most so there is still time to read the arrow and follow the turn.
+const autoPace={gap:260,unguidedGap:327,arrow:280,look:225,quarter:360,half:454};
+const stepPace={arrow:320,look:340,quarter:470,half:611};
 function stopAuto(){auto=false;playing=null}
 function ready(){return !busy&&!auto&&!dialog.open&&!view?.gesture}
 async function move(m,how='user',angle=0,cancel=false){
@@ -143,11 +150,14 @@ async function move(m,how='user',angle=0,cancel=false){
   if(!cancel&&!undo&&active.timerState==='ready'){
     active.timerState='running';resume();timerUI()
   }
+  const pace=auto?autoPace:stepPace;
   if(coach&&prefs.guide){
-    if(dot(normal[m[0]],view.frame[2])<.32)await view.look(view.target(m[0]),340*speed());
-    view.hint=m;view.draw();await delay(320/prefs.speed);
+    if(auto)view.hint=m; // Reveal the arrow as soon as the face comes into view.
+    if(dot(normal[m[0]],view.frame[2])<.32)await view.look(view.target(m[0]),pace.look*speed());
+    view.hint=m;view.draw();await delay(pace.arrow/prefs.speed);
   }
-  let duration=(coach?470:angle?145:225)*speed()*(m[1]==='2'?1.3:1);
+  const half=m[1]==='2';
+  const duration=(coach?(half?pace.half:pace.quarter):(angle?145:225)*(half?1.3:1))*speed();
   if(how!=='camera'&&!ar)await view.turn(m,duration,angle,cancel);
   if(cancel){view.draw();return}
   cube.move(inCentreFrame(m));
@@ -190,9 +200,46 @@ async function autopilot(){
  if(!ready()||goalMet||!hint.seq[hint.pos])return;
  let run={};auto=true;playing=run;render();
  while(playing===run&&!goalMet&&!cube.isSolved()&&hint.seq[hint.pos]){
-   await move(hint.seq[hint.pos],'coach');await delay(560/prefs.speed)
+   await move(hint.seq[hint.pos],'coach');
+   if(playing===run&&hint.seq[hint.pos])await delay((prefs.guide?autoPace.gap:autoPace.unguidedGap)/prefs.speed)
  }
  if(run===playing){stopAuto();render()}
+}
+// Keep intermediate turns out of the timer, history, coach and solver.
+// A single elapsed-time cursor catches up across dropped frames.
+let finishScramble=null;
+function scrambleSession(){
+ const next=cube.clone(),turns=scramble();
+ let duration=0;
+ const frames=turns.map(m=>{
+   const ms=m[1]==='2'?95:75;
+   const frame={m,colors:next.asString(),at:duration,ms};
+   next.move(m);duration+=ms;
+   return frame
+ });
+ const commit=()=>start(next,'Scramble',-1,true,{keepView:true});
+ if(!speed()||document.hidden){commit();return}
+ freeze();solutionSearch.stop();busy=true;
+ view.hint=view.marks=null;
+ const button=$('[data-act=scramble]');
+ button.disabled=true;
+ $('main').setAttribute('aria-busy','true');
+ let index=0;
+ const finish=()=>{
+   finishScramble=null;busy=false;button.disabled=false;
+   $('main').removeAttribute('aria-busy');
+   commit()
+ };
+ const draw=elapsed=>{
+   while(index+1<frames.length&&frames[index+1].at<=elapsed)index++;
+   const {m,colors,at,ms}=frames[index];
+   const t=(elapsed-at)/ms;
+   view.spin={m,colors,a:turnAngle(m)*t*t*(3-2*t)};
+   view.draw()
+ };
+ // Even a sequence of 24 half-turns only takes 2280 ms.
+ finishScramble=playTimeline(duration,draw,finish);
+ draw(0)
 }
 async function preview(){
  if(ar){arPulse();return}
@@ -238,7 +285,7 @@ function choose(i){
  goalMet=met();view.hint=null;closeDialog();render();save()
 }
 function settings(){
- const speeds=[.5,1,1.5,2].map(v=>button(v+'×','speed:'+v,prefs.speed===v?'on':'','aria-pressed="'+(prefs.speed===v)+'"')).join('');
+ const speeds=[.5,1,1.5,2,3].map(v=>button(v+'×','speed:'+v,prefs.speed===v?'on':'','aria-pressed="'+(prefs.speed===v)+'"')).join('');
  const switches=[['letters','Show face letters'],['guide','Show direction before coach turns'],['markers','Mark the piece and target slot']];
  modal('Settings','<div class="settings-list"><div class="setting speed-setting"><span>Turn speed</span><div class="segment" role="group" aria-label="Turn speed">'+speeds+'</div></div>'+
  switches.map(([k,label])=>'<label class="setting"><span>'+label+'</span><input type="checkbox" class="switch" id="'+k+'" '+(prefs[k]?'checked':'')+'></label>').join('')+
@@ -281,6 +328,7 @@ function focus(){
  b.title=full?'Exit expanded view':'Expand cube';b.setAttribute('aria-label',b.title);hidePad();view.resize();window.scrollTo(0,0)
 }
 function action(act){
+ if(finishScramble)return;
  let [k,v]=act.split(':'),i=Number(v);
  if(study)return studyAction(k,v);
  if(k.startsWith('ar'))return arAction(k,v);
@@ -315,7 +363,7 @@ function action(act){
  case 'undo':if(active.index)move(inverse(active.steps[active.index-1].m),'undo');break;
  case 'redo':if(active.index<active.steps.length)move(active.steps[active.index].m,'redo');break;
  case 'pad':pad();break;
- case 'scramble':start(new Cube().move(scramble().join(' ')),'Scramble');break;
+ case 'scramble':scrambleSession();break;
  case 'reset':modal('Reset cube?','<p class="sub">Return to a solved cube or try this same starting position again. Your current session will stay in History.</p><div class="dialogfoot">'+button('Restart session','restart','neutral')+button('Solve & reset','solved')+'</div>');break;
  case 'solved':start(new Cube(),'Solved cube');break;
  case 'restart':start(Cube.fromString(active.initial),active.title,goal,true,{lesson:active.lesson,alternative:active.alternative,method:currentMethod()});break;
@@ -347,6 +395,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-act]');if(b&
 document.addEventListener('keydown',e=>{
  if(dialog.open||e.altKey||e.target?.tagName==='SELECT'||e.target?.tagName==='INPUT')return;
  const k=e.key.toUpperCase();
+ if(finishScramble){if(k==='ESCAPE')finishScramble();return}
  if(linksOpen()&&k==='ESCAPE'){
    e.preventDefault();closeLinks();projectToggle.focus();return
  }
@@ -362,6 +411,7 @@ document.addEventListener('keydown',e=>{
  if((k==='?'||k==='H')&&!busy)help()
 });
 function hideStudio(){
+ finishScramble?.();
  solutionSearch.stop();
  if(ar)interruptAR(ar,true);
  freeze();stopAuto();save();
