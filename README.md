@@ -2,6 +2,10 @@
 
 Learn to solve a 3×3 cube with a coach that follows your moves, with different coaching modes, using a virtual cube or your own cube via Augmented Reality.
 
+[**Open CubeMage**](https://cubemage.natn.io/)
+
+[![CubeMage showing the next clockwise turn on a 3×3 cube alongside the coach’s white cross instructions](docs/cubemage-practice.jpg)](https://cubemage.natn.io/)
+
 Practise on the virtual cube, or scan a physical cube with your camera. **AR** mode overlays hints over live video. **Twin** mode shows the state of your physical cube on the virtual cube.
 
 **Guide** explains the current goal. **Demonstrate** walks through a teaching sequence. **Solve** looks for a shortest solution, with **Quick solve** available when you want to start turning sooner.
