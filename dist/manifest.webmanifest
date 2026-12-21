@@ -1,0 +1,17 @@
+{
+  "name": "CubeMage",
+  "short_name": "CubeMage",
+  "description": "Practise a 3×3 cube, scan yours and follow a solution in 3D or AR.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f8fc",
+  "theme_color": "#ffffff",
+  "categories": ["education", "games"],
+  "icons": [
+    { "src": "icons/cubemage-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/cubemage-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

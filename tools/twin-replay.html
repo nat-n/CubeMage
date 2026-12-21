@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CubeMage · Twin replay</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f5fb;font:15px/1.5 system-ui;color:#17162b;margin:3vw auto;padding:0 3vw;max-width:1550px}
+h1{letter-spacing:-.04em;margin:0}p{margin:4px 0 16px;color:#505163}
+section,figure,pre{border:1px solid #ddddee;border-radius:16px;padding:16px;background:white;margin:0}
+section{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+label{display:grid;gap:5px;font-weight:600;font-size:14px}
+button,input,select{font:inherit;accent-color:#6442e9;max-width:100%;min-width:0}
+input:not([type=range]),select,button{background:#f8f8fe;color:inherit;border:1px solid #d7d6ed;border-radius:9px;padding:7px}
+input[type=number]{width:85px}button{cursor:pointer;padding-inline:16px;font-weight:600}
+button:disabled{opacity:.55}#play{background:#6439eb;color:#fff}#progress{flex:1;min-width:120px}#clock{font-variant-numeric:tabular-nums}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px}
+canvas,video{width:100%;aspect-ratio:1;object-fit:contain;display:block;background:#f4f3fb;border-radius:12px;margin-top:12px}
+figcaption{font-weight:650}pre{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:14px;min-height:128px}
+[hidden]{display:none}#message{color:#743311}#setup label:nth-child(2){flex:1;min-width:200px}
+</style>
+<h1>CubeMage · Twin replay</h1>
+<p>Use an unmirrored camera clip. A second clip from eye level gives a visual reference. Both stay local.</p>
+<section id="setup">
+ <label>Camera file<input type="file" accept="video/*" id="clip"></label>
+ <label>Initial state or scramble<input id="initial" placeholder="Leave blank to scan, or enter solved, a scramble or URFDLB facelets"></label>
+ <label>Hz<select id="rate"><option>10</option><option>15</option><option>20</option></select></label>
+ <label>Crop<select id="crop"><option>Square</option><option>Wide</option></select></label>
+ <label>Reference file<input id="reference" type="file" accept="video/*"></label>
+</section>
+<section>
+ <button id="reset">Reset</button><button id="prev">Previous</button><button id="play">Analyse</button><button id="next">Next</button>
+ <input id="progress" aria-label="Review analysed frames" type="range" min="0" value="0" max="0"><output id="clock">0.00 s</output>
+ <label>Elevation °<input id="pitch" type="number" min="-60" max="85" value="24"></label>
+ <label>Side angle °<input id="yaw" type="number" min="-65" max="65" value="0"></label>
+ <label>View<select id="side"><option>Opposite</option><option>Same</option></select></label>
+ <label>Reference offset, ms<input type="number" id="delay" value="0" step="20"></label>
+</section>
+<div id="message" role="status"></div>
+<main>
+ <figure><figcaption>Sensor &amp; measured grids</figcaption><canvas id="pixels"></canvas></figure>
+ <figure><figcaption>Camera reconstruction</figcaption><canvas id="sensor" width="500" height="500"></canvas></figure>
+ <figure><figcaption>Twin</figcaption><canvas id="twin" width="500" height="500"></canvas></figure>
+ <figure id="check" hidden><figcaption>Independent reference</figcaption><video id="ref" playsinline muted></video></figure>
+</main>
+<pre id="diagnostics">Choose a camera file to start. Step back through analysed frames with the slider.</pre>
+<video hidden muted playsinline id="input"></video>
+<script src="../dist/vendor/cube.js"></script><script src="../dist/coach.js"></script><script src="../dist/view.js"></script>
+<script src="../dist/inference.js"></script><script src="../dist/vision.js"></script><script src="../dist/tracker.js"></script>
+<script src="../dist/ar-perception.js"></script><script src="../dist/ar-vision.js"></script><script src="../dist/ar-geometry.js"></script>
+<script src="../dist/ar-pose.js"></script><script src="../dist/ar-track.js"></script><script src="../dist/ar-scene.js"></script>
+<script src="../dist/ar-view.js"></script><script src="../dist/ar-render.js"></script><script src="../dist/twin.js"></script>
+<script src="../dist/twin-ui.js"></script><script src="twin-replay.js"></script></html>

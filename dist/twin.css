@@ -1,0 +1,163 @@
+.ar-choices{display:grid;gap:8px;margin-top:18px}
+.ar-choices .ar-choice{display:grid;grid-template-columns:24px 1fr 20px;gap:12px;align-items:center;text-align:left;height:auto;min-height:66px;padding:12px 16px;color:var(--ink);background:white;border:1px solid var(--line);border-radius:16px}
+.ar-choice span{display:grid;gap:3px}
+.ar-choice b{font-size:16px}
+.ar-choice small{color:var(--grey);font-size:14px;font-weight:450;line-height:1.35}
+.ar-choice svg{width:21px;height:21px}
+.ar-choice svg:last-child{opacity:0}
+.ar-choice[aria-pressed=true]{border-color:var(--purple);box-shadow:inset 0 0 0 .5px var(--purple);color:var(--deep);background:#faf9ff}
+.ar-choice[aria-pressed=true] svg:last-child{opacity:1}
+/* Two corner controls share one inset, border, baseline and shadow.
+   The native camera controls keep their scan layout before registration. */
+#lens[data-live]{
+ container:live / inline-size;
+ --gutter:10px;
+ --plate:#fffffff7;
+ --rim-line:1px solid #dcddeb;
+ --lift:0 2px 4px #25214405,0 5px 15px #2821530a;
+ --button:32px;
+ --row:calc(var(--button) + 6px)
+}
+#lens[data-live] #ar-dock,#lens[data-twin] .ar-monitor{
+ display:flex;position:absolute;z-index:3;top:var(--gutter);
+ border:var(--rim-line);background:var(--plate);box-shadow:var(--lift);border-radius:21px;
+ color:var(--grey);font-size:13px;line-height:1.2
+}
+#ar-dock{right:var(--gutter);padding:3px;align-items:center}
+#ar-views{display:flex;gap:2px}
+#ar-dock #ar-views button,#twin-angle,#lens[data-live] .camera-controls :is(button,label){
+ height:var(--button);min-height:var(--button);min-width:var(--button);padding:0 11px;
+ font-size:13px;font-weight:670;border-radius:20px;gap:6px;white-space:nowrap
+}
+#ar-dock #ar-views button[aria-pressed=true]{color:white;background:var(--purple);box-shadow:0 1px 3px #391b8f33}
+#ar-dock #ar-views svg,#twin-angle svg{width:16px;height:16px}
+#lens[data-live] .camera-controls{gap:2px}
+#lens[data-twin] #ar-dock .camera-controls{display:none}
+#lens[data-live] .camera-controls :is(button,label){
+ background:transparent;border:none;backdrop-filter:none;color:inherit
+}
+#lens[data-live] .camera-controls label{padding:0}
+#lens[data-live] .mirror-toggle[aria-pressed=true],#twin-angle[aria-expanded=true]{background:var(--soft);color:var(--deep)}
+#lens[data-live] .mirror-toggle:after{display:none}
+#twin-angle{color:var(--deep)}
+#twin-angle,#lens[data-live] .camera-controls{position:relative;left:auto;top:auto;bottom:auto;right:auto;margin-left:11px}
+#twin-angle:before,#lens[data-live] .camera-controls:before{
+ content:"";position:absolute;left:-6px;top:50%;height:18px;transform:translateY(-50%);width:1px;background:var(--line)
+}
+@media(hover:hover){
+ #ar-dock #ar-views button[aria-pressed=false]:hover,#twin-angle:hover,#lens[data-live] .camera-controls :is(label,button):hover{background:#f4f2ff;color:var(--deep)}
+}
+
+/* The status header and video share a single outer edge. The drawer
+   reveals the whole sensor image without distorting or scaling its pixels. */
+#lens[data-twin] #camera-picture,#lens.mirrored[data-twin] #camera-picture{transform:none;z-index:1}
+#lens[data-twin] .ar-feedback{display:contents}
+#lens[data-twin] .ar-monitor{
+ left:var(--gutter);flex-direction:column;align-items:stretch;
+ --finder:clamp(138px,18cqw,172px);--image:calc(var(--finder) - 10px);
+ transition:border-radius .2s
+}
+#lens[data-twin] .ar-monitor .ar-badge{
+ position:static;align-self:flex-start;flex:0 1 auto;min-width:0;max-width:100%;
+ min-height:var(--row);padding:3px 14px;gap:9px;
+ font-size:13px;line-height:1.22;color:var(--ink);background:none;backdrop-filter:none;letter-spacing:0;
+ border:0;text-align:left
+}
+#lens[data-twin] .ar-badge b{font-weight:670;min-width:0;white-space:normal;text-wrap:balance;overflow-wrap:anywhere}
+#lens[data-twin] .ar-monitor .ar-badge span{
+ --signal:#8765e8;flex:none;width:8px;height:8px;background:var(--signal);
+ box-shadow:0 0 0 3px color-mix(in srgb,var(--signal) 14%,transparent)
+}
+#lens[data-twin][data-tone=ok] .ar-monitor .ar-badge span{--signal:#12a380}
+#lens[data-twin][data-tone=lost] .ar-monitor .ar-badge span{--signal:#ea921a}
+#lens[data-twin] .twin-finder{
+ display:block;position:relative;overflow:hidden;align-self:center;
+ border-radius:12px;pointer-events:none;background:#e7e6ef;width:0;max-height:0;opacity:0;
+ aspect-ratio:var(--finder-aspect,1);margin:0;
+ transition:opacity .14s ease,max-height .22s ease,margin .22s ease,width 0s .22s
+}
+#lens[data-twin] .twin-finder video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;opacity:1}
+#lens[data-twin]:not([data-peek=find]) .twin-finder video{width:var(--image);height:calc(var(--image) / var(--finder-aspect,1));inset:auto 0 0 auto}
+#lens.mirrored[data-twin] video{transform:scaleX(-1)}
+#lens[data-twin][data-peek=preview] .ar-monitor{border-radius:17px}
+#lens[data-twin][data-peek=preview] .twin-finder{
+ width:var(--image);max-height:calc(var(--image) / var(--finder-aspect,1));margin:0 4px 4px;
+ opacity:1;transition-delay:0s
+}
+#lens[data-twin] .twin-finder:after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px #16152b1c}
+/* With no registered pose, show the matching sensor view in the empty centre. */
+#lens[data-twin][data-peek=find] .ar-monitor{display:contents}
+#lens[data-twin][data-peek=find] .ar-badge{
+ position:absolute;z-index:3;top:var(--gutter);left:var(--gutter);border:var(--rim-line);background:var(--plate);box-shadow:var(--lift);
+ border-radius:21px;min-height:calc(var(--row) + 2px)
+}
+#lens[data-twin][data-peek=find] .twin-finder{
+ position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:1;
+ width:min(78%,var(--find-width,58%));max-height:none;opacity:1;margin:0;
+ border:4px solid white;box-shadow:0 8px 25px #201b431a,0 0 0 1px #dcddeb;border-radius:20px;transition:none
+}
+#lens[data-twin] #ar-tip{z-index:2}
+#lens[data-twin]:not([data-peek=find])::before{content:'';pointer-events:none;position:absolute;inset:0;background:radial-gradient(ellipse 24% 4% at 50% var(--twin-foot,87%),#2e275728,transparent)}
+#twin-rim{pointer-events:none;position:absolute;inset:0;z-index:2;opacity:0;transition:opacity .18s}
+[data-twin][data-edge=left]{--rim:0% 50%}
+[data-twin][data-edge=right]{--rim:100% 50%}
+[data-twin][data-edge=top]{--rim:50% 0%}
+[data-twin][data-edge=bottom]{--rim:50% 100%}
+[data-twin][data-edge]:not([data-edge=""]) #twin-rim{opacity:1;background:radial-gradient(ellipse 22% 22% at var(--rim),#ffa82a62,transparent)}
+.stage-foot:has(#twin-adjust:not([hidden])) .ar-tools{display:none}
+#twin-adjust{width:min(100%,440px);background:#fff;border:1px solid var(--line);border-radius:19px;box-shadow:0 3px 18px #28265209;padding:10px 18px}
+#twin-adjust .line,#twin-adjust label{display:flex;align-items:center;justify-content:space-between}
+#twin-adjust p{margin:0 0 7px;font-size:13px;color:var(--grey)}
+#twin-adjust .text-btn{min-height:30px;font-size:14px;padding:0}
+#twin-adjust label{gap:12px;min-height:34px;font-size:14px;font-weight:600}
+#twin-adjust select{background:var(--soft);border:0;color:var(--deep);padding:4px 10px;border-radius:10px;font:inherit;min-height:32px}
+#twin-adjust input{min-width:0;flex:1;height:32px;cursor:pointer;accent-color:var(--purple)}
+#twin-adjust output{font-variant-numeric:tabular-nums;min-width:42px;text-align:right}
+/* The badge and camera sit side by side when there is no separate
+   margin on the left of the model. Keep targets large on touchscreens. */
+@container live (min-width:611px){
+ #lens[data-twin][data-peek=preview] .ar-monitor{width:var(--finder)}
+}
+@container live (max-width:735px){
+ #twin-angle span,#ar-dock .mirror-toggle span{display:none}
+ #lens[data-live] .camera-controls .mirror-toggle,#ar-dock #twin-angle{padding:0 6px}
+}
+@container live (max-width:610px){
+ #lens[data-twin] .ar-monitor{
+   flex-direction:row-reverse;align-items:center;--image:clamp(52px,14.5cqw,74px);max-width:calc(100% - 213px)
+ }
+ #lens[data-twin] .ar-monitor .ar-badge{align-self:center;font-size:12px;gap:7px;padding:0 10px 0 12px}
+ #lens[data-twin] .twin-finder{transition:opacity .14s ease,width .2s ease,margin .2s ease,max-height .2s ease}
+ #lens[data-twin][data-peek=preview] .ar-monitor{border-radius:16px}
+ #lens[data-twin][data-peek=preview] .twin-finder{flex:none;margin:4px 0 4px 4px;border-radius:11px}
+ #ar-dock #ar-views button{padding-inline:9px}
+ #ar-dock #ar-views button[aria-pressed=false] span{display:none}
+}
+@container live (max-width:425px){
+ #lens[data-twin] .ar-monitor{max-width:calc(100% - 185px)}
+ #ar-dock #ar-views button{padding-inline:8px}
+ #ar-dock #ar-views button[aria-pressed=false]{padding-inline:5px}
+}
+@container live (max-width:355px){
+ #ar-dock #ar-views button span{display:none}
+ #lens[data-twin] .ar-monitor{max-width:calc(100% - 152px);--image:46px}
+ #lens[data-twin] .ar-monitor .ar-badge{padding-inline:11px 8px}
+}
+@media(max-width:760px),(max-width:1024px) and (max-height:555px){
+ #lens[data-live]{--gutter:8px;--button:36px}
+ #lens[data-live] #ar-dock{border-radius:24px}
+ .in-ar:not(.ar-scanning) #lens[data-portrait] .ar-feedback{top:auto;bottom:9px}
+ #lens[data-twin] #ar-tip{justify-self:center;justify-content:center;grid-area:2/1/3/-1;text-align:center}
+ #twin-adjust{padding:6px 14px}
+}
+@media(max-width:760px) and (max-aspect-ratio:2/3){
+ @container live (min-width:300px) and (min-width:18.75rem){
+   #lens[data-twin][data-portrait] #ar-tip{
+     position:absolute;grid-area:auto;bottom:8px;left:50%;transform:translateX(-50%);padding:7px 12px;
+     font-size:13px;max-width:94%;width:max-content;min-height:30px;line-height:1.25;
+     color:#fff;background:#18192bd9;border-radius:18px;text-align:center
+   }
+   #lens[data-twin][data-portrait] #ar-tip:has([data-act=araccept]){background:transparent;padding:0}
+ }
+}
+@media(prefers-reduced-motion:reduce){#lens[data-twin] .twin-finder,#lens[data-twin] .ar-monitor,#twin-rim{transition:none}}

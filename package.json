@@ -1,0 +1,15 @@
+{
+  "name": "cubemage",
+  "private": true,
+  "description": "A 3×3 cube coach with camera tracking and a live 3D twin",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test --test-concurrency=2 --test-reporter=spec \"tests/*.cjs\"",
+    "pwa": "node tools/pwa.cjs"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "0.1.100"
+  }
+}

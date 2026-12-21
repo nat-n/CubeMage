@@ -1,0 +1,41 @@
+#install-row{border-top:1px solid var(--line)}
+.install-entry{width:100%;border-radius:0;text-align:left;justify-content:flex-start}
+.install-entry img{border:1px solid var(--line);border-radius:10px;flex:none}
+.install-entry small{display:block;font-weight:500;font-size:14px;color:var(--grey);margin-top:2px}
+.install-entry svg{margin-left:auto;color:var(--grey);width:17px;height:17px}
+button.install-entry{color:var(--deep)}
+.install-guide ol{padding-left:1.55em}
+.install-guide li{padding-left:5px}
+.install-guide li::marker{color:var(--purple);font-weight:750}
+#install-link{color:var(--deep);user-select:text;overflow-wrap:anywhere}
+#install-link:empty{display:none}
+/* The installed window may extend behind the status bar and camera
+   cut-out. The bottom navigation already reserves the home indicator. */
+@media(display-mode:standalone){
+ :root{--status:env(safe-area-inset-top,0px);--top:var(--status);--bottom:env(safe-area-inset-bottom,0px)}
+ body{padding:var(--top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+ body:not(.in-ar):not(.focus):not(.studying){background:linear-gradient(#fff var(--top),#f7f8fc var(--top))}
+ body.focus main,body.studying main{min-height:calc(100svh - var(--top))}
+ body.focus:not(.in-ar) .play{height:calc(100svh - var(--top) - var(--bottom) - 40px)}
+ body.focus.in-ar:not(.studying) main{min-height:calc(100dvh - var(--top))}
+ body.focus.in-ar #lens{grid-template-rows:min(calc(100cqw * var(--ar-ratio,1)),calc(100dvh - 151px - var(--bottom) - var(--top))) minmax(42px,auto)}
+ body.focus.in-ar #lens[data-portrait]{grid-template-rows:min(calc(100cqw * var(--ar-ratio)),calc(100dvh - 105px - var(--bottom) - var(--top)))}
+ dialog{max-height:calc(100dvh - 2 * max(12px,var(--top),var(--bottom)))}
+ #toast{bottom:calc(20px + var(--bottom))}
+}
+@media(display-mode:standalone) and (max-width:760px) and (orientation:portrait){
+ /* A tall status bar can soften the first controls below its inset.
+    Count the extra clearance in the camera height budget as well. */
+ body.in-ar:not(.studying){--top:calc(var(--status) + clamp(0px,var(--status) - 32px,16px))}
+ /* Move the tab row down only where the home indicator has spare room.
+    Keep the same button height and leave at least 22px on tall insets. */
+ :root{
+   --nav-trim:clamp(0px,var(--bottom) - 28px,6px);
+   --mobile-nav:calc(46px + var(--bottom) - var(--nav-trim))
+ }
+ nav{padding-bottom:max(0px,var(--bottom) - 6px - var(--nav-trim))}
+ nav button{gap:2px;min-height:44px}
+}
+@media(display-mode:standalone) and (orientation:landscape){
+ .in-ar:not(.studying):not(.focus) nav{padding-right:env(safe-area-inset-right)}
+}

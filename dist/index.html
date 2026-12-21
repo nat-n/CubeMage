@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CubeMage · 3×3 Cube Coach</title>
+<meta name="description" content="Turn a virtual 3×3 cube, scan a physical puzzle and learn to solve it one move at a time.">
+<meta name="theme-color" content="#ffffff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CubeMage">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<link rel="icon" href="logo.svg"><link rel="preload" href="vendor/sans.woff2" as="font" type="font/woff2" crossorigin>
+<link href="style.css" rel="stylesheet"><link href="scanner.css" rel="stylesheet"><link href="teaching.css" rel="stylesheet">
+<link href="training.css" rel="stylesheet"><link href="ar.css" rel="stylesheet"><link href="twin.css" rel="stylesheet"><link href="install.css" rel="stylesheet"></head>
+<body>
+<header><div class="nav">
+  <div class="wordmark"><img src="logo.svg" width="36" height="38" alt="">CubeMage</div>
+  <nav aria-label="Main">
+    <button class="current" data-act="practice"><i data-i="Box"></i>Practice</button>
+    <button data-act="lessons"><i data-i="BookOpen"></i>Lessons</button>
+    <button data-act="history"><i data-i="History"></i>History</button>
+  </nav>
+  <div class="navright"><button class="scanBtn" data-act="scan"><i data-i="ScanLine"></i>Scan cube</button><button class="icon" data-act="settings" title="Settings" aria-label="Settings"><i data-i="Settings"></i></button></div>
+</div></header>
+<main>
+ <section class="play" aria-label="Practice cube">
+  <div class="stage-head">
+    <div class="preview-top"><b>Sequence preview</b><span id="demo-position"></span><button data-act="exit-study"><i data-i="X"></i>Done</button></div><div class="metrics">
+      <div class="stopwatch" role="group" aria-label="Practice timer">
+        <button data-act="timer" id="timer-toggle" aria-label="Start timer" title="Start timer"><span id="timer-symbol"></span><b id="timer">00:00</b></button>
+        <em></em>
+        <button data-act="reset-timer" id="timer-reset" aria-label="Reset timer" title="Reset timer"><i data-i="RotateCcw"></i></button>
+      </div>
+      <span><b id="moves">0</b><span id="unit">moves</span></span>
+    </div>
+    <div class="ar-head"><img src="logo.svg" width="25" alt="">Scan your cube</div>
+    <div class="view-actions">
+      <button class="ar-switch" data-act="ar" aria-label="Play in AR" title="Play in AR" aria-pressed="false"><i data-i="Camera"></i>AR</button>
+      <button class="icon ar-setting" data-act="settings" title="Settings" aria-label="Settings"><i data-i="Settings"></i></button>
+      <button class="icon" data-act="home" title="Reset view" aria-label="Reset view"><i data-i="LocateFixed"></i></button>
+      <button class="icon" data-act="focus" title="Expand cube" aria-label="Expand cube"><i data-i="Maximize"></i></button>
+    </div>
+  </div>
+  <div id="space"><div id="shadow"></div><canvas id="cube" tabindex="0" aria-label="3D cube. Drag any layer to turn, drag outside to orbit or tap a face for turn controls. Use R, L, U, D, F, B or M, E, S for slices and Shift for inverse turns."></canvas>
+   <div id="lens" hidden>
+     <canvas id="camera-picture" aria-label="Live camera with cube tracking"></canvas>
+     <div id="ar-dock">
+       <div id="ar-views" role="group" aria-label="Live view" hidden>
+         <button data-act="arview:camera" aria-pressed="true" aria-label="Camera" title="Camera"><i data-i="Camera"></i><span>Camera</span></button>
+         <button data-act="arview:twin" aria-pressed="false" aria-label="Twin" title="Twin"><i data-i="Box"></i><span>Twin</span></button>
+       </div>
+       <div class="camera-controls" hidden></div>
+       <button id="twin-angle" data-act="arangle" aria-label="Angle" title="Adjust viewing angle" aria-expanded="false" aria-controls="twin-adjust" hidden><i data-i="SlidersHorizontal"></i><span>Angle</span></button>
+     </div>
+     <div id="twin-rim" aria-hidden="true"></div>
+     <div class="ar-feedback" role="status" aria-atomic="true">
+       <div class="ar-monitor">
+         <div class="ar-badge"><span></span><b id="ar-state">Finding cube</b></div>
+         <div class="twin-finder" aria-hidden="true"><video playsinline muted autoplay></video></div>
+       </div>
+       <div id="ar-tip"></div>
+     </div>
+   </div></div>
+  <div id="player"></div><div class="stage-foot">
+    <div class="ar-tools"></div>
+    <section id="twin-adjust" aria-label="Match your view" hidden>
+      <div class="line"><strong>Match your view</strong><button data-act="arangle" class="text-btn">Done</button></div>
+      <p>Hold the cube naturally. Adjust until the same sides face you.</p>
+      <label>Camera position<select id="twin-side"><option value="opposite">Facing me</option><option value="same">On my side</option></select></label>
+      <label>Elevation<input id="twin-pitch" type="range" min="-60" max="85" step="1"><output for="twin-pitch"></output></label>
+      <label>Side angle<input id="twin-yaw" type="range" min="-65" max="65" step="1"><output for="twin-yaw"></output></label>
+      <button data-act="arangledefault" class="text-btn">Reset angles</button>
+    </section>
+    <div class="gesture-tip"><span><i data-i="Pointer"></i>Drag any layer to turn</span><span class="sep"></span><span><i data-i="Orbit"></i>Drag outside to rotate</span></div>
+    <div class="controls">
+      <button data-act="scramble"><i data-i="Shuffle"></i>Scramble</button>
+      <button data-act="reset"><i data-i="RotateCcw"></i>Reset</button>
+      <em></em>
+      <button data-act="undo" title="Undo (Ctrl + Z)" aria-label="Undo"><i data-i="Undo2"></i></button>
+      <button data-act="redo" title="Redo (Ctrl + Shift + Z)" aria-label="Redo"><i data-i="Redo2"></i></button>
+      <em></em>
+      <button data-act="pad" title="Move controls" aria-label="Move controls" aria-expanded="false"><i data-i="Keyboard"></i><i data-i="ChevronUp"></i></button>
+    </div>
+    <div id="pad" hidden></div>
+  </div>
+ </section>
+ <aside id="ar-setup" class="sheet" aria-label="Scan for AR">
+   <div class="line"><h2>Scan your cube</h2><b id="ar-count">0 / 6</b></div>
+   <p>Turn the whole cube to show each centre. Keep the layers still until all six faces are checked.</p>
+   <div id="ar-faces"></div>
+   <div class="ar-progress"><i></i></div>
+   <div id="ar-prompt" role="status"></div>
+   <div id="ar-fix"></div>
+ </aside>
+ <aside class="sheet" id="breakdown" aria-label="How this sequence works"></aside><aside id="coach">
+    <div class="coach-head"><div class="bot" aria-hidden="true"><span></span><b></b><u></u></div><h1>Coach</h1><button id="mode" data-act="modes" class="mode-select" aria-haspopup="dialog"></button><button class="icon" data-act="help" aria-label="How coaching works" title="How coaching works"><i data-i="CircleHelp"></i></button></div>
+    <div id="goal"></div>
+    <div id="guidance"></div>
+ </aside>
+</main>
+<dialog id="modal" aria-labelledby="title"><div id="modal-body"></div></dialog>
+<div id="toast" role="status"></div>
+<script src="vendor/cube.js"></script><script src="vendor/icons.js"></script><script src="coach.js"></script><script src="view.js"></script><script src="inference.js"></script><script src="vision.js"></script><script src="tracker.js"></script><script src="camera.js"></script><script src="scan.js"></script><script src="teaching.js"></script><script src="explore.js"></script><script src="cases.js"></script><script src="cfop.js"></script><script src="curriculum.js"></script><script src="training.js"></script><script src="solve.js"></script><script src="storage.js"></script><script src="learn.js"></script><script src="ar-perception.js"></script><script src="ar-vision.js"></script><script src="ar-geometry.js"></script><script src="ar-pose.js"></script><script src="ar-track.js"></script><script src="ar-scene.js"></script><script src="ar-view.js"></script><script src="ar-render.js"></script><script src="twin.js"></script><script src="twin-ui.js"></script><script src="ar.js"></script><script src="install.js"></script><script src="app.js"></script>
+</body></html>

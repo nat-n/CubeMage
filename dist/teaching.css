@@ -1,0 +1,177 @@
+#breakdown,.preview-top,#player{display:none}
+#coach .coach-head{margin-bottom:21px}
+#goal{padding-bottom:0;border-bottom:none}
+#coach .progress{margin-top:14px}
+#guidance{padding-top:18px}
+.piece-card{position:relative;background:#f5f3ff;border:1px solid #e9e5fc;padding:13px 15px 12px;border-radius:15px;margin-bottom:20px}
+.piece-title{display:flex;gap:9px;align-items:center;min-height:24px}
+.piece-title strong{font-size:16px;line-height:1.26;letter-spacing:-.38px;font-weight:680}
+.chips{display:inline-flex;flex:none;align-items:center}
+.chips i{width:18px;height:18px;background:var(--chip);border-radius:50%;box-shadow:inset 0 0 0 1px #1b19452e,0 0 0 2px #f5f3ff}
+.chips i+i{margin-left:-3px}
+.piece-title .icon{margin:-7px -9px -7px auto;color:var(--deep);min-height:36px;width:36px;height:36px}
+.piece-title .icon svg{width:18px;height:18px}
+.route{display:grid;grid-template-columns:1fr 1fr;margin:9px -5px -4px;position:relative}
+.route:before{content:'';position:absolute;left:50%;width:1px;top:5px;bottom:5px;background:#dbd5f4}
+.locate{flex:1;text-align:left;flex-direction:column;align-items:flex-start;gap:4px;justify-content:flex-start;padding:4px 5px;border-radius:9px;min-height:45px;min-width:0}
+.locate+button{padding-left:15px}
+.locate .sticker{display:flex;align-items:center;gap:7px;font-size:14px;letter-spacing:-.25px;line-height:1.25;font-weight:500}
+.locate small{font-size:13px;line-height:1.2;font-weight:570;color:var(--grey);margin-bottom:1px}
+.locate b{font-size:inherit;letter-spacing:-.25px;font-weight:680}
+.mark{flex:none;background:var(--chip);border:2px solid var(--purple);width:15px;height:15px;box-shadow:0 0 0 1px white}
+.mark.circle{border-radius:100%}
+.mark.square{border-radius:4px}
+.piece-match,.placed{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:620;line-height:1.3;color:#087453}
+.piece-match{padding-left:15px}
+.piece-match svg,.placed svg{width:17px;height:17px}
+.placed{margin-bottom:9px;grid-column:1/-1}
+@media(max-width:760px){
+ #guidance:has(>.placed)>.piece-card{grid-row:auto}
+}
+.same-slot{font-size:13px;color:var(--deep);margin-top:10px;font-weight:550}
+.piece-card.unmarked{background:var(--light);border-color:var(--line)}
+.unmarked .mark{opacity:.4}
+.unmarked .piece-title .icon{color:var(--grey)}
+#guidance .buttons{margin-top:18px}
+.intent{margin:6px 0 0 28px;font-size:15px;color:#5d6076;line-height:1.42;letter-spacing:-.1px}
+.why-link{width:100%;margin-top:15px;gap:8px;font-size:15px;color:var(--deep);min-height:40px}
+.why-link svg{width:18px;height:18px}
+.why-link svg:last-child{height:15px;width:15px;margin-left:-4px}
+#guidance .seq,.study-step .seq{scrollbar-width:none;position:relative}
+.seq::-webkit-scrollbar{display:none}
+#coach:has(.piece-card){padding-bottom:18px}
+#guidance .seq{margin-block:12px}
+.studying header,.studying #coach,.studying .stage-foot,.studying .metrics,.studying .view-actions{display:none}
+.studying main{min-height:100svh}
+.studying .play{height:clamp(550px,82svh,805px)}
+.studying .preview-top{display:flex;width:100%;align-items:center;gap:14px}
+.preview-top b{color:var(--deep);font-size:17px;letter-spacing:-.4px}
+.preview-top span{font-size:15px;color:var(--grey);font-variant-numeric:tabular-nums}
+.preview-top button{margin-left:auto;background:#fff;border:1px solid var(--line);padding:0 15px;font-size:15px}
+.preview-top svg{width:17px;height:17px}
+.studying #player{display:flex;flex-direction:column;align-items:center;padding-top:14px}
+.compare{display:flex;justify-content:center;align-items:center;gap:10px;background:#fff;padding:10px;border:1px solid var(--line);border-radius:20px;box-shadow:0 4px 12px #362e5908}
+.compare button{font-size:15px;min-height:44px;padding-inline:14px}
+.compare button.icon{width:40px;padding:0}
+.compare .primary{border-radius:50%;width:48px;min-width:48px}
+.compare .selected,.compare .selected:hover{background:var(--soft);color:var(--deep)}
+.studying #breakdown{display:block;min-width:0;padding:clamp(20px,2.12vw,32px)}
+.lesson-heading{display:flex;align-items:center;gap:9px}
+.lesson-heading>svg{color:var(--deep);min-width:24px;width:24px;height:24px}
+.lesson-heading h2{font-size:22px}
+#breakdown .reason{margin:13px 0 15px;font-size:16px;color:#494b61;line-height:1.5}
+.effects{border-top:1px solid var(--line);padding:11px 0 16px;line-height:1.4}
+.effects .filter-heading{font-size:14px;color:var(--grey);font-weight:580;margin:0 0 7px}
+.coach-filters.segment button{padding:0 8px;flex:1 1 auto;white-space:nowrap}
+.coach-filters.segment button:disabled{color:var(--muted);opacity:.6}
+.locate.hidden-side small{color:var(--deep);font-weight:650}
+.study-step .seq{margin:12px 0}
+.study-step p{color:#51546d;line-height:1.46;font-size:15px;min-height:65px}
+.study-step .line .caption{flex:none}
+.study-step .text-btn{margin:0}
+@media(hover:hover){
+ .why-link:hover,.locate:hover,.preview-top button:hover{background:#ece8ff;color:var(--deep)}
+}
+@media(min-width:761px){
+ main{padding-block:clamp(20px,4vh,48px)}
+ #coach .piece-title strong{font-size:clamp(15px,1.22vw,17px)}
+}
+@media(min-width:761px) and (max-height:805px){
+ #coach .coach-head{margin-bottom:14px}
+ #guidance{padding-top:14px}
+ #coach .piece-card{margin-bottom:14px;padding-block:10px}
+ .route{margin-top:6px}
+ #coach .buttons{margin-top:12px}
+ .why-link{margin-top:8px}
+ #coach:has(.piece-card){padding-block:18px 12px}
+ #guidance .seq{margin:9px 0}
+ .studying main{padding-block:20px}
+}
+@media(max-width:940px){
+ .piece-card{padding-inline:11px}
+ .locate .sticker{font-size:13px;gap:5px}
+ .locate{gap:3px}
+ .piece-title strong{font-size:15px}
+ .chips i{width:16px;height:16px}
+ .compare{gap:3px}
+ .compare button{padding-inline:11px}
+}
+@media(max-width:760px){
+ #coach:has(.piece-card){padding:14px 15px 15px}
+ #coach .coach-head{margin:0}
+ #coach .progress{margin-top:5px}
+ #coach:has(.piece-card) #goal{grid-area:1/2/2/4;padding-right:94px}
+ #coach:has(.piece-card) .coach-head button.icon{display:none}
+ #guidance>.why-link{position:absolute;right:13px;top:16px;width:92px;min-height:42px;margin:0;gap:5px;line-height:1.08;justify-content:center;background:var(--soft);border-radius:11px}
+ #guidance>.why-link span{font-size:13px;text-align:left;max-width:58px;line-height:1.15}
+ #guidance>.why-link svg:first-child{width:17px}
+ #guidance>.why-link svg:last-child{display:none}
+ #guidance{padding-top:10px}
+ .piece-card{grid-area:1/1/2/3;padding:9px 12px 8px;margin-bottom:10px;border-radius:12px}
+ .piece-title{min-height:20px;gap:8px}
+ .piece-title .icon{margin-top:-8px;margin-bottom:-8px}
+ .piece-title strong{font-size:15px}
+ .route{margin-top:3px;margin-inline:-4px}
+ .locate{min-height:38px;padding:3px;gap:3px}
+ .locate small{font-size:12px}
+ .locate b{letter-spacing:-.35px}
+ .placed,.piece-match{font-size:13px}
+ .placed{margin-bottom:6px}
+ .locate+button{padding-left:8px}
+ .mark.circle{height:12px;width:12px}
+ .mark.square{height:13px;width:13px}
+ .same-slot{font-size:12px;margin-top:6px}
+ #guidance>.line{grid-area:2/2}
+ #guidance>.seq{grid-area:2/1;margin:0}
+ #guidance .intent{grid-column:1/-1;font-size:14px;line-height:1.35;margin:3px 0 0 26px}
+ #guidance .buttons{margin-top:11px}
+ .play{height:clamp(266px,calc(100svh - 522px - env(safe-area-inset-bottom)),48svh)}
+ .play .stage-head{position:relative;z-index:1;pointer-events:none}
+ .play .view-actions,.preview-top button{pointer-events:auto}
+ .play #space{margin-top:-18px}
+ .play #shadow{margin-top:8px}
+ .stage-foot{gap:9px}
+ body.studying main{padding:12px 14px 28px;min-height:0}
+ .studying .play{height:clamp(280px,43svh,485px)}
+ .studying .play #space{margin-top:0}
+ .studying .play #shadow{margin-top:0}
+ .preview-top{gap:9px}
+ .preview-top b{font-size:16px}
+ .preview-top span{font-size:14px}
+ .preview-top button{padding:0 10px;font-size:14px}
+ .compare{width:100%;padding:5px;justify-content:space-around;border-radius:16px;gap:2px}
+ .compare button{font-size:14px;min-height:40px;padding-inline:8px}
+ .compare .primary{min-width:41px;width:41px;height:41px}
+ .studying #player{padding-top:6px}
+ .studying #breakdown{margin-top:13px;padding:16px;border-radius:19px;display:flex;flex-direction:column}
+ .lesson-heading h2{font-size:18px}
+ .lesson-heading>svg{min-width:19px;width:19px;height:19px}
+ #breakdown .reason{font-size:15px;line-height:1.38;margin:8px 0 12px}
+ #breakdown .piece-card{order:3;margin:11px 0 0}
+ .study-step{order:2}
+ .study-step .seq{margin:7px 0}
+ .study-step p{min-height:0;font-size:14px;line-height:1.4}
+ .effects{order:4;margin-top:12px;padding:0;border:none}
+ .effects .filter-heading{font-size:13px;margin:0 0 4px}
+}
+@media(max-width:760px) and (max-height:800px){
+ #coach:has(.piece-card){margin-top:8px;padding-block:10px}
+ #guidance>.why-link{top:11px}
+ #guidance{padding-top:7px}
+ #guidance>.buttons{margin-top:7px}
+ #guidance .intent{line-height:1.28;margin-top:2px}
+ #guidance .piece-card{padding-block:7px}
+ #guidance .explain{margin-top:5px}
+ .gesture-tip{display:none}
+}
+@media(max-width:380px){
+ .route .locate .sticker{font-size:12px;gap:4px}
+ #guidance>.why-link{width:81px;right:9px;gap:3px}
+ #guidance>.why-link svg:first-child{width:15px}
+ #coach:has(.piece-card) #goal{padding-right:80px}
+ #coach .goal-btn{gap:3px}
+ .piece-title strong{font-size:14px}
+ #coach:has(.piece-card){padding-inline:10px}
+ .coach-filters.segment button{padding:0 5px;font-size:13px}
+}
+@media(max-width:345px){.preview-top span{display:none}}

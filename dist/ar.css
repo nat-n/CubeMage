@@ -1,0 +1,302 @@
+.ar-switch{border:1px solid #dcddef;background:#fff;color:var(--deep);font-weight:720;letter-spacing:.01em;gap:6px;padding:0 12px;font-size:14px;border-radius:13px}
+.ar-switch svg{width:18px;height:18px}
+.ar-switch[aria-pressed=true]{background:var(--soft);border-color:#cfc2ff}
+.ar-head,.ar-setting,.ar-tools,#ar-setup,.in-ar:not(.studying) :is(#cube,#shadow,.gesture-tip,.controls,[data-act=home]),.in-ar.studying #lens,.ar-scanning #coach{display:none}
+.in-ar:not(.studying) .play #space{margin:10px 0 0;display:grid;place-items:center;container-type:size}
+#lens{position:relative;overflow:hidden;isolation:isolate;width:min(100cqh,100%);height:min(100cqw,100%)}
+#lens video,#camera-picture{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+#lens video{opacity:.001;z-index:-1}
+.ar-feedback,.ar-monitor,.twin-finder,#ar-dock{display:contents}
+.ar-badge,#ar-tip{position:absolute;display:flex;align-items:center;justify-content:center;gap:8px;min-height:30px;border-radius:18px;padding:6px 12px;font-size:13px;font-weight:610;line-height:1.28;color:#fff;background:#0b1024b8;backdrop-filter:blur(8px);transition:opacity .16s,background-color .32s}
+.ar-badge{left:12px;top:12px}
+.ar-badge b{font-weight:600}
+.ar-badge span{width:7px;height:7px;border-radius:50%;background:#d6c5ff;transition:background-color .32s}
+#lens[data-tone=ok] .ar-badge span{background:#69efbf}
+#lens[data-tone=lost] .ar-badge span{background:#ffbd61}
+#lens[data-tone=lost] .ar-badge{background:#3b2715cd}
+#ar-tip{left:50%;transform:translateX(-50%);bottom:12px;width:max-content;max-width:94%;text-align:center}
+#ar-tip:empty{opacity:0}
+#lens #ar-tip:has([data-act=araccept]){padding:0;background:transparent;pointer-events:auto}
+#ar-tip [data-act=araccept]{padding:0 15px;min-height:38px;font-size:14px;border-radius:18px}
+.in-ar .ar-tools{display:flex;align-items:center;gap:3px;background:white;border:1px solid var(--line);border-radius:17px;padding:6px;max-width:100%;box-shadow:0 4px 20px #28265209}
+.ar-tools button{padding:0 12px;gap:7px;font-size:14px;min-height:42px}
+.ar-tools button[aria-label]{min-width:36px;padding:0 9px}
+.ar-tools svg{width:18px;height:18px}
+.ar-tools .chosen{background:var(--soft);color:var(--deep)}
+.ar-scanning .metrics{visibility:hidden}
+.ar-scanning:not(.focus):not(.studying) #ar-setup{display:block}
+#ar-setup{padding:clamp(20px,2.1vw,32px)}
+#ar-setup h2{font:800 22px Manrope,DM,sans-serif;letter-spacing:-.8px}
+#ar-count{color:var(--deep);font-size:14px;border-radius:8px;padding:5px 10px;background:var(--soft);font-variant-numeric:tabular-nums}
+#ar-setup p,.ar-intro>p:first-child,.ar-intro>p:nth-child(2){color:var(--grey);font-size:15px;line-height:1.5;margin-top:10px}
+#ar-faces{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:24px 0 16px}
+#ar-faces button{position:relative;min-width:0;flex-direction:column;font-size:11px;gap:6px;color:var(--grey);border-radius:9px}
+#ar-faces .tiny{background:#f9f9fc;gap:2px;padding:3px;box-shadow:inset 0 0 0 1px var(--line)}
+#ar-faces .tiny i{border-radius:2px;box-shadow:inset 0 0 0 1px #0001}
+#ar-faces .seen .tiny{background:#252739}
+#ar-faces .next{color:var(--deep)}
+#ar-faces .next .tiny{box-shadow:0 0 0 2px #865ff9}
+#ar-faces .suspect .tiny{box-shadow:0 0 0 2px #e88724}
+#ar-faces button>svg{position:absolute;right:-3px;top:-5px;background:#168465;color:white;border:2px solid white;border-radius:50%;width:17px;height:17px;padding:1px;stroke-width:3}
+.ar-progress{height:5px;border-radius:6px;overflow:hidden;background:#eeecf7}
+.ar-progress i{height:100%;background:var(--purple);display:block;border-radius:6px;transition:width .32s ease}
+#ar-prompt{font-weight:650;font-size:16px;margin:20px 0 5px}
+#ar-fix{font-size:15px;color:var(--grey);min-height:22px}
+#ar-fix button{min-height:30px}
+.ar-how{display:flex;gap:12px;align-items:center;border-radius:14px;background:var(--soft);padding:14px;color:#44307e;font-size:14px;line-height:1.45;margin:16px 0}
+.ar-how svg{flex:none;width:26px;height:26px;color:var(--deep)}
+.ar-intro .text-btn{margin-top:8px}
+.ar-intro .local-note{margin:6px 0 0}
+#pad .pad-mode{min-height:30px;color:var(--purple);background:var(--soft);padding:0 9px;font-size:13px;margin-left:auto;margin-right:8px}
+@media(hover:hover){.ar-switch:hover,.ar-tools button:enabled:hover,#pad .pad-mode:hover{background:#ece6ff;color:var(--deep)}}
+@media(max-width:940px){
+ .ar-tools button{padding:0 7px;gap:5px;font-size:13px}
+ .ar-tools button[aria-label]{padding:0 6px}
+ .ar-tools{gap:0}
+ .ar-switch{font-size:13px;padding:0 8px}
+ .view-actions{gap:2px}
+}
+@media(max-width:760px){
+ .ar-switch{min-height:36px;border-radius:11px;gap:4px}
+ .ar-switch svg{width:17px!important}
+}
+@media(max-width:760px),(max-width:1024px) and (max-height:555px){
+ /* Compact and wide feeds use a shared strip outside the picture. */
+ .in-ar:not(.studying) header,.in-ar:not(.studying) .nav{height:0;padding:0;border:0}
+ .in-ar:not(.studying) header :is(.wordmark,.navright){display:none}
+ .in-ar:not(.studying) main{padding:0 0 calc(var(--mobile-nav,60px + env(safe-area-inset-bottom)) + 10px);max-width:600px}
+ body.in-ar:not(.studying) .play{height:auto!important;max-height:none;min-height:0}
+ .in-ar .play:before,.in-ar .play:after{display:none}
+ .in-ar .stage-head{padding:6px 12px;min-height:52px}
+ .in-ar .ar-setting{display:inline-flex}
+ .ar-scanning .metrics{display:none}
+ .ar-scanning .ar-head{display:flex;align-items:center;gap:7px;font:800 17px Manrope,DM,sans-serif;letter-spacing:-.55px}
+ .in-ar:not(.studying) .play #space{display:block;container-type:inline-size;flex:none;margin:0;width:100%}
+ #lens{width:100%;height:auto;display:grid;grid-template-columns:minmax(0,1fr);align-items:center;
+   grid-template-rows:min(100cqw,68svh) minmax(42px,auto)}
+ #lens #camera-picture{grid-area:1/1/2/-1;position:relative;inset:auto;display:block;min-width:0;min-height:0}
+ #lens .ar-feedback{display:flex;align-items:center;justify-content:space-between;min-width:0}
+ #lens .ar-badge,#lens #ar-tip{position:static;transform:none;background:transparent;
+   width:auto;max-width:none;min-height:0;padding:2px 12px;backdrop-filter:none;font-size:14px;line-height:1.3;text-wrap:balance}
+ #lens .ar-badge{color:var(--grey);padding-right:5px;gap:6px;flex:none}
+ #lens .ar-badge span{background:var(--purple);width:8px;height:8px}
+ #lens[data-tone=ok] .ar-badge span{background:#0c996e}
+ #lens[data-tone=lost] .ar-badge span{background:#e69213}
+ #lens[data-tone=lost] .ar-badge{background:transparent;color:#86520a}
+ #lens #ar-tip{text-align:right;justify-content:flex-end;color:var(--ink);font-weight:640}
+ .in-ar .stage-foot{padding:2px 8px 0}
+ .in-ar .ar-tools{width:100%;justify-content:space-evenly;border:none;box-shadow:none;gap:0;padding:0;background:none}
+ .ar-tools button{min-height:42px;padding-inline:5px}
+ .in-ar #pad{bottom:48px;max-width:calc(100vw - 18px)}
+ .in-ar #coach,.in-ar #ar-setup{margin-inline:10px;margin-top:3px}
+ body.focus.in-ar:not(.studying) main{padding:0 0 env(safe-area-inset-bottom);display:grid;grid-template-columns:minmax(0,1fr);align-content:center;min-height:100dvh}
+ body.focus.in-ar #lens{grid-template-rows:min(calc(100cqw * var(--ar-ratio,1)),calc(100dvh - 151px - env(safe-area-inset-bottom))) minmax(42px,auto)}
+ .in-ar.ar-scanning #ar-setup .line{display:none}
+ .in-ar #ar-setup p{margin-top:0}
+}
+@media(max-width:760px) and (orientation:portrait){
+ .in-ar:not(.studying) .stage-head{min-height:44px;padding-block:2px}
+ .in-ar .view-actions button{min-height:40px}
+ .in-ar .view-actions button.icon{width:40px}
+ .in-ar:not(.focus) #lens:not([data-portrait]){grid-template-rows:min(100cqw,68svh) minmax(36px,auto)}
+ /* Reserve room for scan instructions or a completed goal before
+    sizing the camera. Keep the controls outside the shrinking preview. */
+ .in-ar:is(.ar-scanning,:has(.won[data-milestone])):not(.focus):not(.studying) main{
+   display:flex;flex-direction:column;align-items:stretch;gap:0;
+   height:calc(100dvh - var(--top,0px))
+ }
+ .in-ar:is(.ar-scanning,:has(.won[data-milestone])) main :is(.stage-head,.stage-foot,#ar-setup,#coach){flex:none}
+ .in-ar:is(.ar-scanning,:has(.won[data-milestone])):not(.focus):not(.studying) main .play{
+   flex:0 1 auto;min-height:var(--preview-floor,290px)
+ }
+ .in-ar:is(.ar-scanning,:has(.won[data-milestone])):not(.focus):not(.studying) main .play #space{flex:0 1 auto}
+ .in-ar:is(.ar-scanning,:has(.won[data-milestone])):not(.focus) main #lens{
+   height:100%;grid-template-rows:minmax(0,min(100cqw,68svh)) minmax(36px,auto)
+ }
+ .ar-scanning{--preview-floor:256px}
+ .ar-scanning #ar-setup{padding:12px 14px 10px}
+ .ar-scanning #ar-faces{margin:10px 0 7px}
+ .ar-scanning #ar-faces button{gap:4px}
+ .ar-scanning #ar-prompt{margin:7px 0 2px;line-height:1.3}
+ /* Once a correction is needed, let it replace the introductory copy. */
+ #ar-setup:has(#ar-fix button)>p{display:none}
+ #ar-setup:has(#ar-fix button) #ar-faces{margin-top:3px}
+ #ar-setup:has(.retry-face) .ar-progress{display:none}
+ #ar-setup #ar-fix:has(.retry-face){flex-wrap:nowrap;justify-content:space-between;gap:5px;margin-top:6px}
+ #ar-setup #ar-fix button{margin:0;min-height:40px;gap:5px;font-size:14px}
+ #ar-setup #ar-fix button svg{width:16px;height:16px}
+}
+@media(max-width:760px){
+ .in-ar #coach{padding-block:10px 12px}
+ .in-ar #guidance{padding-top:7px}
+ .in-ar #guidance>.seq{grid-area:1/1}
+ .in-ar #guidance>.next-head{grid-area:1/2}
+ .in-ar #guidance>.explain{grid-row:2}
+ .in-ar #guidance:has(>.next-head)>.piece-card{grid-row:3;margin:8px 0 4px}
+ .in-ar #guidance>.intent{margin-left:2px}
+ #ar-setup{padding:17px;margin-top:12px}
+ #ar-setup h2{font-size:19px}
+ #ar-setup p{margin:6px 0 0;font-size:14px;line-height:1.36}
+ #ar-faces{margin:15px 0 10px}
+ #ar-prompt{margin-top:11px;font-size:15px}
+ #ar-fix{min-height:16px}
+
+}
+@media(max-width:389px),(min-width:761px) and (max-width:860px){
+ .ar-switch{padding:0 7px}
+ .ar-switch svg{display:none}
+ .ar-tools button{padding:0 6px}
+ .ar-tools button:not([aria-label]) svg{display:none}
+ .metrics{gap:7px}
+}
+@media(max-width:355px){
+ .metrics #unit{font-size:0}
+ .metrics #unit:after{content:"mv";font-size:12px}
+ .view-actions button.icon{width:33px}
+ #ar-faces{gap:4px}
+ #ar-faces button{font-size:10px}
+ #ar-faces .tiny{gap:1px;padding:2px}
+ .ar-tools button{font-size:12px}
+}
+@media(max-height:590px) and (min-width:761px){
+ .in-ar:not(.focus) .play{min-height:300px}
+ .ar-tools button{min-height:36px}
+}
+
+.slice-key{text-align:center;font-size:13px;color:var(--grey);margin-top:10px}
+.in-ar #guidance .buttons:has([data-act=arpreview]){display:grid;grid-template-columns:1fr 1.11fr}
+.in-ar #guidance .buttons:has([data-act=arpreview]) button{gap:6px;padding-inline:5px}
+@media(max-width:760px){
+ .in-ar #guidance .buttons:has([data-act=arpreview]){gap:6px}
+ .in-ar #guidance .buttons:has([data-act=arpreview]) button{font-size:14px}
+ .in-ar #guidance .piece-card{padding-block:7px;margin-bottom:6px}
+ .in-ar #guidance .buttons{margin-top:8px}
+ .in-ar #guidance .intent{margin-top:3px;line-height:1.27}
+
+}
+@media(max-width:375px){
+ .in-ar #guidance .buttons:has([data-act=arpreview]) svg{display:none}
+}
+.in-ar #guidance [data-act=arpreview]{color:white;background:var(--purple)}
+
+@media(max-width:359px){
+ .in-ar .stage-head{padding-inline:8px}
+ #lens .ar-badge,#lens #ar-tip{font-size:13px;padding-inline:7px}
+ .in-ar .ar-tools button{font-size:13px;padding-inline:3px}
+ .in-ar .ar-tools button[aria-label]{min-width:38px}
+}
+@media(max-width:355px) and (max-height:690px){
+ .in-ar #goal .goal-btn small{display:none}
+ .in-ar #guidance .explain{font-size:14px}
+}
+@media(min-width:570px) and (max-width:1024px) and (max-height:555px) and (orientation:landscape){
+ /* Keep the camera stationary while the coaching column scrolls. */
+ body.in-ar:not(.studying):not(.focus) main{max-width:none;display:grid;grid-template-columns:51% minmax(0,1fr);align-items:start;gap:0}
+ .in-ar:not(.studying):not(.focus) .play{position:sticky;top:0}
+ .in-ar:not(.studying) .stage-head{padding:4px 8px;min-height:48px}
+ .in-ar:not(.studying):not(.focus) nav{display:flex;position:fixed;left:51%;bottom:0;width:49%;height:calc(50px + env(safe-area-inset-bottom));padding:0 4px env(safe-area-inset-bottom);background:white;border-top:1px solid var(--line);gap:0}
+ .in-ar nav button{font-size:13px;flex:1;flex-direction:row}
+ .in-ar nav button svg,.in-ar nav button:after{display:none}
+ .in-ar .metrics{gap:6px;font-size:14px}
+ .in-ar .metrics b{font-size:15px}
+ .in-ar .stopwatch button{padding-inline:7px;gap:4px;min-height:38px}
+ .in-ar #timer-reset{width:36px}
+ .in-ar #lens .ar-badge,.in-ar #lens #ar-tip{font-size:13px;padding-inline:7px}
+ .in-ar:not(.focus) #lens{grid-template-rows:min(100cqw,max(155px,100dvh - 136px - env(safe-area-inset-bottom))) minmax(39px,auto)}
+ .in-ar .ar-tools button{padding:0 5px;min-height:40px;font-size:13px}
+ .in-ar #coach,.in-ar #ar-setup{margin-inline:8px}
+ .in-ar #guidance:has(>.next-head){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px;padding-top:8px}
+ .in-ar #guidance:has(>.next-head)>*{grid-column:1/-1}
+ .in-ar #guidance:has(>.next-head)>.seq{grid-area:1/1;margin:0}
+ .in-ar #guidance:has(>.next-head)>.next-head{grid-area:1/2}
+ .in-ar #guidance>.next-head strong{display:none}
+ .in-ar #guidance:has(>.next-head)>.explain{grid-row:2;margin:7px 0}
+ .in-ar #guidance:has(>.next-head)>.piece-card{grid-row:3;margin:0}
+ .in-ar #ar-setup{padding:12px}
+ .in-ar #ar-faces{gap:4px;margin:12px 0}
+ .in-ar #ar-faces button{font-size:10px}
+}
+@media(min-width:570px) and (max-width:760px) and (max-height:555px) and (orientation:landscape){
+ .in-ar .ar-tools button:not([aria-label]) svg,.in-ar .ar-switch svg{display:none}
+ .in-ar .metrics #unit{font-size:0}
+ .in-ar .metrics #unit:after{content:"mv";font-size:12px}
+ .in-ar .view-actions button.icon{width:34px}
+ .in-ar .ar-switch{padding:0 7px}
+ .in-ar #coach,.in-ar #coach:has(.piece-card){grid-template-columns:0 minmax(0,1fr) auto;padding-inline:9px}
+ .in-ar #coach .bot{display:none}
+ .in-ar #mode{font-size:13px;padding-inline:6px}
+ .in-ar #goal .goal-btn small,.in-ar #guidance .buttons:has([data-act=arpreview]) svg{display:none}
+}
+
+/* Spend the old strip's height on actual camera pixels. For a tall
+   source there is at least 15% of the width above the sampled square.
+   The cue stays in the same corner as the cube and messages change. */
+@media(max-width:760px) and (max-aspect-ratio:2/3){
+ @container (min-width:300px) and (min-width:18.75rem){
+  #lens[data-portrait]{
+    --extra:min(15cqw,clamp(42px,100svh - 100cqw - 330px - env(safe-area-inset-bottom),64px));
+    grid-template-rows:calc(100cqw + var(--extra))
+  }
+  .in-ar:is(.ar-scanning,:has(.won[data-milestone])):not(.focus) main #lens[data-portrait]{
+    grid-template-rows:minmax(0,calc(100cqw + var(--extra)))
+  }
+  body.focus.in-ar #lens[data-portrait]{
+    grid-template-rows:min(calc(100cqw * var(--ar-ratio)),calc(100dvh - 105px - env(safe-area-inset-bottom)))
+  }
+  #lens[data-portrait] .ar-feedback{
+    position:absolute;z-index:1;top:9px;left:10px;max-width:calc(100% - 20px);
+    padding:6px 11px;min-height:32px;border-radius:16px;gap:9px;
+    background:rgb(16 19 37 / 84%);color:#fff;pointer-events:none;
+    box-shadow:0 1px 4px #10102026;transition:background-color .2s
+  }
+  #lens[data-portrait][data-tone=lost] .ar-feedback{background:rgb(56 33 12 / 91%)}
+  #lens[data-portrait]:not([data-twin]) :is(.ar-badge,#ar-tip){
+    padding:0;line-height:1.3;font-size:.875rem;color:inherit;text-align:left;letter-spacing:-.01em
+  }
+  #lens[data-portrait] .ar-badge span{background:#c8b7ff}
+  #lens[data-portrait][data-tone=ok] .ar-badge span{background:#65efc3}
+  #lens[data-portrait][data-tone=lost] .ar-badge span{background:#ffbe62}
+  #lens[data-portrait] #ar-tip:empty{display:none}
+  #lens[data-portrait]:not([data-action],[data-twin]) .ar-monitor:has(+ #ar-tip:not(:empty)) .ar-badge{border-right:1px solid #ffffff4d;border-radius:0;padding-right:9px}
+  /* Keep the status accessible when an instruction takes its place. */
+  #lens[data-portrait][data-action]:not([data-twin]) .ar-badge b{
+    position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)
+  }
+ }
+}
+
+/* Match the landscape camera's native aspect ratio in the desktop studio. */
+@media(min-width:761px) and (min-height:556px),(min-width:1025px){
+ body.in-ar:not(.studying):not(.focus) main{max-width:1760px;padding-inline:clamp(18px,2.7vw,58px);gap:clamp(18px,2.1vw,38px);padding-block:clamp(12px,2.8vh,30px)}
+ body.in-ar:not(.studying):not(.focus) .play{height:clamp(425px,calc(100svh - var(--header) - 6vh),1000px);max-height:none}
+ .in-ar:not(.studying) .play:has(#lens[data-wide]) #space{flex:0 1 auto;aspect-ratio:var(--camera-aspect,1.5);width:100%;max-height:calc(100% - 138px)}
+ .in-ar:not(.studying) .play:has(#lens[data-wide]){justify-content:center}
+ .in-ar #lens[data-wide]{width:min(100cqw,calc(100cqh * var(--video-aspect)));height:min(100cqh,calc(100cqw / var(--video-aspect)))}
+}
+#lens.mirrored #camera-picture,.automatic.mirrored :is(video,canvas){transform:scaleX(-1)}
+.camera-controls{position:absolute;z-index:2;right:11px;top:10px;display:flex;align-items:center;gap:6px}
+.camera-controls :is(button,label){border:1px solid #ffffff36;background:#11142dd9;backdrop-filter:blur(9px);border-radius:20px;color:white;min-height:36px;min-width:36px;display:flex;align-items:center;justify-content:center;font-size:13px;gap:6px;cursor:pointer}
+.camera-controls button{padding:0 12px}
+.mirror-toggle svg{transform:rotate(90deg)}
+.camera-controls button[aria-pressed=true]{background:#fff;color:var(--deep);border-color:#ddd5ff}
+.camera-controls button[aria-pressed=true]:after{content:'';display:block;width:6px;height:6px;border-radius:50%;background:var(--purple)}
+.camera-controls svg,.camera-pick svg{width:17px;height:17px}
+.camera-pick{position:relative}
+.camera-controls .camera-pick select{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+.camera-pick:focus-within{outline:3px solid #bfaaff;outline-offset:2px}
+.ar-camera{display:flex;align-items:center;gap:10px;padding:0 12px;border:1px solid var(--line);border-radius:12px;margin:12px 0;color:var(--deep)}
+.ar-camera select{min-width:0;flex:1;max-width:100%;font-size:15px;height:44px;background:white;color:var(--ink);border:0}
+@media(max-width:760px){
+ #lens[data-portrait] .camera-controls{top:auto;bottom:10px}
+ .camera-controls{right:8px;top:8px}
+ .camera-controls button{padding:0 9px}
+}
+
+#ar-faces .suspect,#live-model .strip-btn.suspect{color:#913e07;font-weight:700}
+#ar-faces .suspect>svg{background:#b84c06}
+#ar-faces .priority .tiny{box-shadow:0 0 0 3px #cb5509}
+body :is(#ar-faces,#live-model) .tiny i.check-cell{box-shadow:inset 0 0 0 1.5px #17172d,inset 0 0 0 3px white}
+#ar-setup:has(.suspect) :is(#ar-prompt,#ar-count),#live-model:has(.suspect)~#prompt{color:#893e0b}
+#ar-fix:has(.retry-face){display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#ar-fix .retry-face,#live-model .retry-face{background:#fff0e4;color:#8b3900;padding:7px 10px;font-size:14px}
+#live-model .retry-face{margin-top:10px}

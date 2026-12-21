@@ -1,0 +1,11 @@
+node_modules/
+coverage/
+.DS_Store
+*.log
+.env
+.env.*
+.openai/
+*.mov
+*.MOV
+*.mp4
+*.webm
