@@ -19,6 +19,18 @@
 <meta name="twitter:description" content="Point your camera at a cube for live, step-by-step coaching, or practise on a virtual cube in your browser.">
 <meta name="twitter:image" content="https://cubemage.natn.io/cubemage-share.jpg">
 <meta name="twitter:image:alt" content="CubeMage logo above a colourful 3×3 cube mid-turn inside a purple camera viewfinder.">
+<!-- Keep preview and local visits out of Plausible. -->
+<script>
+if (location.hostname === 'cubemage.natn.io') {
+  window.plausible = window.plausible || function () { (plausible.q = plausible.q || []).push(arguments) };
+  plausible.init = plausible.init || function (i) { plausible.o = i || {} };
+  plausible.init();
+  const script = document.createElement('script');
+  script.async = true;
+  script.src = 'https://plausible.io/js/pa-PzuaVDiGRZwab9ieVgkyK.js';
+  document.head.append(script);
+}
+</script>
 <meta name="theme-color" content="#ffffff">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
