@@ -1,3 +1,7 @@
+// The site must keep working if either analytics script is blocked.
+const metrics=typeof CubeMetrics==='undefined'?{
+ send(){},action(){},turn(){},failed(){},scanStart(){},scanned(){},scanProgress(){},tracking(){},lesson(){},timing(){}
+}:CubeMetrics;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 function icon(k,fill=false){
  return '<svg class="svg'+(fill?' fill':'')+'" aria-hidden="true" viewBox="0 0 24 24" fill="'+(fill?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+(ICONS[k]||'')+'</svg>'
@@ -13,7 +17,10 @@ const linksOpen=()=>projectToggle.getAttribute('aria-expanded')==='true';
 function closeLinks(){
  if(linksOpen())projectToggle.setAttribute('aria-expanded','false')
 }
-projectToggle.onclick=()=>projectToggle.setAttribute('aria-expanded',String(!linksOpen()));
+projectToggle.onclick=()=>{
+ if(!linksOpen())metrics.send('Project Links Opened');
+ projectToggle.setAttribute('aria-expanded',String(!linksOpen()))
+};
 projectLinks.onclick=closeLinks;
 function dismissLinks(event){
  if(linksOpen()&&!event.target.closest('.wordmark'))closeLinks()
@@ -73,6 +80,7 @@ function controlTimer(reset){
      active.timerState='running';resume()
    }
  }
+ metrics.send('Timer Used',{action:reset?'Reset':active.timerState==='running'?'Start or resume':'Pause'});
  save();timerUI();
  if(goalMet||cube.isSolved()){ $('#guidance').innerHTML=finishedHTML();if(ar)arCoach() }
 }
@@ -145,7 +153,7 @@ function ready(){return !busy&&!auto&&!dialog.open&&!view?.gesture}
 async function move(m,how='user',angle=0,cancel=false){
  if(busy||view.gesture)return;
  busy=true;
- const prior=structuredClone(hint),was=goalMet,coach=how==='coach',undo=how==='undo'||how==='cameraUndo',redo=how==='redo';
+ const prior=structuredClone(hint),was=goalMet,automatic=auto,coach=how==='coach',undo=how==='undo'||how==='cameraUndo',redo=how==='redo';
  try{
   if(!cancel&&!undo&&active.timerState==='ready'){
     active.timerState='running';resume();timerUI()
@@ -179,9 +187,12 @@ async function move(m,how='user',angle=0,cancel=false){
    active.steps.splice(active.index);
    active.steps.push({m,before:prior,after:hint,goal,met:goalMet,was,mode:prefs.mode,coached:coach,ms:elapsed(),timerRun:active.timerRun||0});active.index++;
    if(!followed||!hint.pos)reveal=0;
+   metrics.turn(how,was,automatic);
    completeLesson()
   }
   if(undo||redo){
+   if(how==='cameraUndo')metrics.send('AR Turn Retracted',{},ar);
+   else metrics.send(redo?'Redo':'Undo',{},active);
    reveal=0;
    if(!solving()&&(hint.solver||hint.custom&&!active.lesson&&hint.lessonId||goal>=0&&hint.stage>=0&&hint.stage<=goal&&isPairStage(hint.stage,currentMethod())&&goal===1&&hint.pair!=null))hint=solvePlan(cube);
    goalMet=met()
@@ -196,8 +207,9 @@ async function move(m,how='user',angle=0,cancel=false){
  }finally{busy=false}
 }
 async function autopilot(){
- if(auto){stopAuto();render();return}
+ if(auto){metrics.send('Auto Paused');stopAuto();render();return}
  if(!ready()||goalMet||!hint.seq[hint.pos])return;
+ metrics.send('Auto Started',{speed:[.5,1,1.5,2,3].includes(prefs.speed)?prefs.speed+'x':'Other'});
  let run={};auto=true;playing=run;render();
  while(playing===run&&!goalMet&&!cube.isSolved()&&hint.seq[hint.pos]){
    await move(hint.seq[hint.pos],'coach');
@@ -255,6 +267,7 @@ function hidePad(){
 }
 function pad(f=null,slices=false,swap=false){
  if(!swap&&$('#pad').hidden===false&&selected===f){hidePad();return}
+ if(!swap&&!ar)metrics.send('Turn Pad Opened',{source:f?'Face':'Toolbar'},active);
  selected=f;let p=$('#pad');p.hidden=false;$('[data-act=pad]').setAttribute('aria-expanded','true');
  const names={M:'Middle like L',E:'Equator like D',S:'Standing like F'};
  const kind=f?CAP(NAMES[f])+' face · '+CAP(COLORS[f]):slices?'Middle layers':'Move controls';
@@ -291,7 +304,7 @@ function settings(){
  switches.map(([k,label])=>'<label class="setting"><span>'+label+'</span><input type="checkbox" class="switch" id="'+k+'" '+(prefs[k]?'checked':'')+'></label>').join('')+
  '<div id="install-row">'+CubeMageInstall.row()+'</div><div class="project-links">'+projectLinks.innerHTML+'</div></div>'+
  '<div class="dialogfoot">'+button(icon('CircleHelp')+'How to play','help','neutral')+button('Done','close')+'</div>','settings');
- for(let [k] of switches)$('#'+k).onchange=e=>{prefs[k]=e.target.checked;storeLocal('prefs',prefs);updateMarkers();view.draw()}
+ for(let [k] of switches)$('#'+k).onchange=e=>{prefs[k]=e.target.checked;metrics.send('Setting Changed',{setting:k,value:prefs[k]?'On':'Off'});storeLocal('prefs',prefs);updateMarkers();view.draw()}
 }
 function setSpeed(value){
  prefs.speed=value;storeLocal('prefs',prefs);
@@ -324,17 +337,19 @@ function history(){
 }
 function focus(){
  const full=document.body.classList.toggle('focus');
+ metrics.send('Expanded View',{value:full?'On':'Off'});
  const b=$('[data-act=focus]');b.innerHTML=icon(full?'Minimize':'Maximize');
  b.title=full?'Exit expanded view':'Expand cube';b.setAttribute('aria-label',b.title);hidePad();view.resize();window.scrollTo(0,0)
 }
-function action(act){
+function action(act,input='pad'){
  if(finishScramble)return;
  let [k,v]=act.split(':'),i=Number(v);
  if(study)return studyAction(k,v);
- if(k.startsWith('ar'))return arAction(k,v);
+ if(k.startsWith('ar')){metrics.action(k,v);return arAction(k,v)}
  if(k==='timer'||k==='reset-timer')return controlTimer(k==='reset-timer');
  if(k==='auto'&&!ar&&(prefs.mode==='demo'||solving()))return autopilot();
  if(k==='modes'&&busy&&auto){
+   metrics.action(k,v);
    stopAuto();view.hint=null;
    const waitForTurn=()=>busy?setTimeout(waitForTurn,32):selectMode();
    waitForTurn();return
@@ -347,6 +362,7 @@ function action(act){
  if(ar&&['auto','step','scramble','reset','redo'].includes(k))return;
  if(ar&&k==='undo'){if(ar.engine.stage!=='scan')arAction('arundo');return}
  if(ar&&k==='turn'&&(ar.engine.stage==='scan'||!ar.manual))return;
+ metrics.action(k,v);
  if(k.startsWith('scan'))return scanAction(k,v);
  if(k==='padmode')return pad(null,v==='slices',true);
  if(ar?.manual&&k!=='turn')arAction('armanual');
@@ -358,7 +374,7 @@ function action(act){
  case 'review-last':openStudy(0,true);break;
  case 'practice':closeDialog();window.scrollTo({top:0,behavior:'smooth'});break;
  case 'home':busy=true;view.hint=null;view.look(home(),350*speed()).finally(()=>{busy=false;render()});break;
- case 'turn':move(v);break;
+ case 'turn':move(v,input);break;
  case 'step':if(!goalMet&&hint.seq[hint.pos])move(hint.seq[hint.pos],'coach');break;
  case 'undo':if(active.index)move(inverse(active.steps[active.index-1].m),'undo');break;
  case 'redo':if(active.index<active.steps.length)move(active.steps[active.index].m,'redo');break;
@@ -407,7 +423,7 @@ document.addEventListener('keydown',e=>{
  if((e.ctrlKey||e.metaKey)&&k==='Z'){e.preventDefault();action(e.shiftKey?'redo':'undo');return}
  if(e.ctrlKey||e.metaKey)return;
  if(k==='ESCAPE'){if(ar&&ar.manual)arAction('armanual');else if(!$('#pad').hidden)hidePad();else if(document.body.classList.contains('focus'))focus();else {stopAuto();view.hint=null;render()}return}
- if((FACES+'MES').includes(k)&&k.length===1&&!e.repeat){e.preventDefault();action('turn:'+k+(e.shiftKey?"'":""))}
+ if((FACES+'MES').includes(k)&&k.length===1&&!e.repeat){e.preventDefault();action('turn:'+k+(e.shiftKey?"'":""),'keyboard')}
  if((k==='?'||k==='H')&&!busy)help()
 });
 function hideStudio(){
@@ -428,5 +444,5 @@ window.addEventListener('pagehide',()=>{hideStudio();stopCamera()});
 window.addEventListener('pageshow',e=>{if(e.persisted)showStudio()});
 const saved=readLocal('current',null);
 if(saved&&!legal(saved.state))restore(saved);else start(new Cube().move(demo),'Starter cube',-1,false);
-view=new CubeView($('#cube'),()=>stateShown().asString(),()=>({...prefs,ready:()=>ready()&&!study?.play,inspect:!!study,orbited:()=>study?drawStudy():render(),move:(m,a,c)=>{hidePad();move(m,'user',a,c)},select:(f,p)=>study?pickPiece(p):f?pad(f):hidePad()}));
+view=new CubeView($('#cube'),()=>stateShown().asString(),()=>({...prefs,ready:()=>ready()&&!study?.play,inspect:!!study,orbited:()=>{metrics.send('Cube Rotated',{},active);study?drawStudy():render()},move:(m,a,c)=>{hidePad();move(m,'drag',a,c)},select:(f,p)=>study?pickPiece(p):f?pad(f):hidePad()}));
 render();document.fonts.ready.then(()=>view.draw())

@@ -61,6 +61,7 @@ function arScanPanel(){
  const next=r.retry||[...'FRBLUD'].find(f=>!s.tiles[f].read);
  a.next=next;
  const issue=r.status==='conflict';
+ metrics.scanProgress(m,s);
  $('#ar-count').textContent=issue?'Check colours':s.seen+' / 6';
  const message=issue?retryMessage(m):
    next?'Show the '+COLORS[next]+' centre next.':r.status==='unique'?'Cube verified. Starting practice…':
@@ -188,9 +189,12 @@ function arStatus(now,rotation){
  // Keep progress and recovery explicit. A turn cue can stand on its own.
  lens.toggleAttribute('data-action',!!tip&&!scanning&&!lost&&!a.ended)
 }
-function arConnect(state){
+function arConnect(state,recovery=false){
  const a=ar;
  if(!a||legal(state))return;
+ // The tracker switches to live before returning an initial state.
+ if(recovery)metrics.send('AR Recovery Accepted',{},a);
+ else metrics.scanned(a.engine.scan);
  if(cube.asString()!==state){
    a.applying=true;
    try{start(Cube.fromString(state),'Physical cube',prefs.mode==='assess'?6:-1)}finally{a.applying=false}
@@ -219,7 +223,12 @@ async function arInput(a){
  await video.play();
  if(ar!==a)return;
  if(a.paused||a.suspended)video.pause();
- a.started=true;arTools();
+ a.started=true;
+ if(!a.url){
+   metrics.send('AR Started',{},a);
+   if(a.engine.stage==='scan')metrics.scanStart(a.engine.scan)
+ }
+ arTools();
  if(a.engine.stage!=='scan'&&!a.paused&&!a.manual)resume()
 }
 async function switchCamera(a){
@@ -231,7 +240,7 @@ async function switchCamera(a){
  freeze();a.video.onerror=null;releaseMedia(a);
  CameraInput.controls($('#lens'),null);
  try{await arInput(a)}
- catch{if(ar===a)arPicker('Could not open that camera. Choose another camera and try again.')}
+ catch(error){if(ar===a){metrics.failed(error,'Switch');arPicker('Could not open that camera. Choose another camera and try again.')}}
 }
 async function openAR(file=null,state=null,at=0){
  if(ar)exitAR(false);
@@ -253,7 +262,11 @@ async function openAR(file=null,state=null,at=0){
  arModeUI();arScanPanel();render();window.scrollTo(0,0);
  arRun(a);
  try{await arInput(a)}
- catch{if(ar===a)arPicker(file?'This recording could not play. Choose another video.':'Camera unavailable. Allow camera access or try opening CubeMage directly in your browser.')}
+ catch(error){
+   if(ar!==a)return;
+   if(!file)metrics.failed(error,'AR');
+   arPicker(file?'This recording could not play. Choose another video.':'Camera unavailable. Allow camera access or try opening CubeMage directly in your browser.')
+ }
 }
 function releaseMedia(a){
  if(a.media){
@@ -283,6 +296,7 @@ function interruptAR(a,background=false){
    }
    return
  }
+ if(!background&&!document.hidden)metrics.send('AR Interrupted',{},a);
  freeze();save();exitAR(false);
  arExitNotice=true;
  if(!background&&!document.hidden&&!study&&!dialog.open){resume();render()}
@@ -354,6 +368,7 @@ function arAction(k,v){
  if(k==='arview'){
    if(a.twin===(v==='twin'))return;
    a.twin=v==='twin';prefs.arView=v;storeLocal('prefs',prefs);
+   metrics.send('AR View Changed');
    liveViewUI(a);arTools();a.until=0;return
  }
  if(k==='arangle'||k==='arangledefault')return adjustTwin(a,k==='arangledefault');
@@ -384,7 +399,7 @@ function arAction(k,v){
  if(k==='araccept'){
    if(a.offer&&a.engine.recovery(performance.now())?.ready===a.offer&&!a.paused&&!a.manual&&!a.ended&&!busy){
      a.epoch++;a.arrow=a.notice=a.suggestion=null;
-     arConnect(a.offer)
+     arConnect(a.offer,true)
    }
    return
  }
@@ -395,6 +410,7 @@ function arAction(k,v){
    const collected=partial&&(partial.count<6||a.engine.rescan.result.status!=='unique')?a.engine.rescan:null;
    a.manual=false;hidePad();a.suggestion=null;a.engine=new ARTrack.Session();a.physical.clear();a.notice=null;a.epoch++;a.found=[];a.until=0;
    if(collected)a.engine.scan=collected;
+   metrics.scanStart(a.engine.scan);
    freeze();save();arModeUI();arScanPanel();return
  }
  if(k==='arpause'){
@@ -496,6 +512,7 @@ function arRead(a,data,stamp,now){
  e.assist=!!e.shown&&e.stage==='live'&&!!lessonNow&&!goalMet;
  const result=a.visual.process(data,e,now,!a.landscape&&a.out.canvas.clientWidth<=600,a.lastRead);
  a.physical.update(a.visual.scene,e,result,now,a.lastRead,data);
+ if(was!==e.stage)metrics.tracking(e,was);
  if(e.status==='tracking')a.suggestion=null;
  if(result.initial){arConnect(result.initial);return}
  if(result.changed&&was==='scan'){
@@ -542,7 +559,11 @@ function arRun(a){
    }
    if(a.suspended||study)return;
    if(cameraStalled(a,now))return interruptAR(a);
-   if(a.started&&!a.ended&&!a.paused&&!a.manual)a.engine.advance(now);
+   if(a.started&&!a.ended&&!a.paused&&!a.manual){
+     const was=a.engine.stage;
+     a.engine.advance(now);
+     if(was!==a.engine.stage)metrics.tracking(a.engine,was)
+   }
    if(!a.started||!video.videoWidth||video.readyState<2)return arStatus(now);
    const aspect=video.videoWidth/video.videoHeight;a.ratioVideo=aspect;
    if(!a.paused&&!a.ended&&!a.manual)a.stoppedAt=now;

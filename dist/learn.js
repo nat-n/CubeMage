@@ -11,8 +11,9 @@ function selectMode(back){
  '<div class="mode-note">The goal menu lets you change solving methods. You can use any mode with a scanned cube.</div>','modes')
 }
 function changeMode(id){
- const wasSolving=solving();
+ const wasSolving=solving(),changed=prefs.mode!==id;
  prefs.mode=id;storeLocal('prefs',prefs);view.hint=null;reveal=0;stopAuto();
+ if(changed)metrics.send('Mode Changed');
  const back=returnToLesson;returnToLesson=null;
  if(wasSolving!==solving()){
    hint=solvePlan(cube);
@@ -93,11 +94,13 @@ function coachHTML(){
 }
 function giveHint(){
  reveal=Math.min(4,level()+1);active.hints=(active.hints||0)+1;save();render();
+ metrics.send('Hint Requested',{level:['','Piece','Technique','Next move','Sequence'][reveal]},active,'hint:'+reveal);
  if(reveal===3)preview()
 }
 function completeLesson(){
  if(solving()||!active.lesson||active.credited||!active.index||!goalMet)return;
  active.credited=true;
+ metrics.send('Lesson Completed',{lesson:metrics.lesson(active.lesson)});
  const rec=learning.completed[active.lesson]||{attempts:0};
  rec.attempts++;rec.independent||=!active.hints&&active.steps.slice(0,active.index).every(s=>!s.coached&&['assess','challenge'].includes(s.mode));
  learning.completed[active.lesson]=rec;storeLocal('learning',learning)
@@ -142,13 +145,19 @@ function goalMenu(){
 function startLesson(id,alternative=false){
  const l=course.byId[id];if(!l)return;
  start(course.initial(l),l.name,l.goal,true,{lesson:id,alternative,method:l.path||'beginner'});
+ metrics.send('Lesson Started',{lesson:metrics.lesson(id),variant:alternative?'Alternate':'Standard'});
  window.scrollTo(0,0)
 }
 function trainingAction(k,v){
  switch(k){
  case 'modes':selectMode(v);break;
  case 'mode':changeMode(v);break;
- case 'method':prefs.method=v;storeLocal('prefs',prefs);active.method=v;choose(-1);break;
+ case 'method':{
+   const changed=v!==currentMethod();
+   prefs.method=v;storeLocal('prefs',prefs);active.method=v;
+   if(changed)metrics.send('Method Changed');
+   choose(-1);break
+ }
  case 'methods':methodMenu();break;
  case 'report':report();break;
  case 'reveal':giveHint();break;
@@ -218,7 +227,7 @@ function sectionPage(i,back=false){
    }).join('')||'<p class="sub">No matching case. Try a shorter name.</p>'
  }
  if(large){
-   const el=$('.case-search');el.value=filterText;el.oninput=()=>{filterText=el.value;draw()}
+   const el=$('.case-search');el.value=filterText;el.oninput=()=>{filterText=el.value;if(filterText)metrics.send('Lesson Search',{},el);draw()}
  }
  draw();if(back)dialog.scrollTop=sectionScroll
 }
@@ -241,6 +250,7 @@ function shuffled(values){
 }
 function startQuiz(i){
  const s=course.sections[i];
+ metrics.send('Quiz Started',{section:s.title});
  quizState={s,items:shuffled(s.items).slice(0,5),index:0,score:0,missed:[]};quizPage()
 }
 function quizPage(){
@@ -263,7 +273,9 @@ function answerQuiz(id){
  }
  $('.quiz-pattern').innerHTML=pattern(l);$('.quiz-caption').textContent='Reference view · blue side at top';
  $('#quiz-result').innerHTML='<p><b>'+(ok?'Correct':'Look again')+' · '+l.name+'</b> '+l.cue+'</p>'+button(q.index===4?'See results':'Next case',q.index===4?'quizdone':'question','primary full');
- q.index++;$('#quiz-result button').scrollIntoView({block:'nearest'})
+ q.index++;
+ if(q.index===5)metrics.send('Quiz Completed',{section:q.s.title,score:q.score+'/5'},q);
+ $('#quiz-result button').scrollIntoView({block:'nearest'})
 }
 function quizDone(){
  const q=quizState;

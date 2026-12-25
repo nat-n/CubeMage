@@ -37,7 +37,7 @@ After editing the app, run `npm run pwa` to refresh the launcher icons and offli
 
 ## Data and offline use
 
-Only [cubemage.natn.io](https://cubemage.natn.io/) loads [Plausible](https://plausible.io/) for pageview analytics. Preview and local sessions skip the tracker. CubeMage sends no custom events.
+Only [cubemage.natn.io](https://cubemage.natn.io/) loads [Plausible](https://plausible.io/) for pageviews and [interaction metrics](ANALYTICS.md). These include control use, scan and solver outcomes, and practice milestones. Preview and local sessions skip the tracker. Events exclude images, camera identifiers, cube states, move sequences and search text.
 
 Camera frames are processed in the browser. Practice history, lesson progress and settings stay in local storage. The solver can cache its search table in IndexedDB. The service worker caches the app's static assets. Check **Settings → Ready offline** before disconnecting.
 
