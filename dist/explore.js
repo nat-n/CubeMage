@@ -18,7 +18,7 @@ function lessonFocus(){
  return {l,g,k,p,c,end,at,to}
 }
 function updateMarkers(){
- if(solving()&&!study){view.marks=null;return}
+ if((solving()||book.preview)&&!study){view.marks=null;return}
  const info=lessonFocus();
  if(!info||(!study&&(!prefs.markers||!showPiece()))||(!ar&&document.body.classList.contains('focus'))){view.marks=null;return}
  const {l,p,c,at,to,end}=info;

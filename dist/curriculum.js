@@ -78,7 +78,7 @@ const course=(()=>{
  group(1,'Middle layer','Choose a side or free a trapped edge');
  addLesson('edgeR','Insert beside orange',2,midR,'The green–orange edge sits under green. Its other colour belongs on the right side.',stages[2].strategy,{classic:true});
  addLesson('edgeL','Insert beside red',2,midL,'The green–red edge sits under green. Mirror the insertion towards red.',stages[2].strategy,{classic:true});
- addLesson('flipped','Flipped middle edge',2,"D F D' F' D' R' D R D' F D F' D' R' D' R D",'The blue–orange edge sits between its centres, but its stickers are reversed.','Insert a spare bottom edge into that slot to dislodge the flipped edge. Line it up with its centre and insert from the correct side.',{classic:true});
+ addLesson('flipped','Flipped middle edge',2,"D F D' F' D' R' D R D' F D F' D' R' D' R",'The blue–orange edge sits between its centres, but its stickers are reversed.','Insert a spare bottom edge into that slot to dislodge the flipped edge. Line it up with its centre and insert from the correct side.',{classic:true,finish:'D'});
  group(1,'Yellow cross','Recognise a dot, an L or a line');
  for(let [n,title] of [[2,'Dot'],[44,'L shape'],[45,'Line']])addLesson('yellow'+n,title,3,oll(n),llCue(cfop.init(oll(n)),true),stages[3].strategy,{classic:true});
  group(1,'Yellow face','Twist the remaining yellow corners');

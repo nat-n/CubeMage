@@ -54,7 +54,13 @@ function joinStages(c,h,aim){
 function trainingPlan(c,path='beginner',g=-1,lesson=null,alternative=false,aim=g){
  const s=stageOf(c);
  if(s<0)return plan(c);
- if(lesson&&!lesson.classic&&!lesson.seed){
+ // Preserve the beginner coach's subject and cues when its sequence matches
+ // the page. A different valid route would make the highlighted turns lie.
+ if(lesson?.classic){
+   const h=plan(c);
+   if(h.seq.join(' ')===lesson.seq.join(' '))return h
+ }
+ if(lesson&&!lesson.seed){
    const seq=alternative&&lesson.alt?split(lesson.alt):lesson.seq;
    return {stage:s,pos:0,seq,custom:true,lessonId:lesson.id,pair:lesson.pair,caseId:lesson.case,alternative}
  }

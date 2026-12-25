@@ -8,7 +8,7 @@ assert.equal(manifest.short_name,manifest.name);
 // An explicit relative id resolves against the origin. Let start_url
 // identify each installation, including the original root install.
 assert(!Object.hasOwn(manifest,'id'));
-assert.match(html,/<title>CubeMage · 3×3 Cube Coach<\/title>/);
+assert.match(html,/<title>CubeMage · Learn to solve a 3×3 Rubik’s Cube<\/title>/);
 assert.match(html,/apple-mobile-web-app-title" content="CubeMage"/);
 assert.match(html,/class="wordmark">\s*<img [^>]+>CubeMage\s/);
 const project=html.match(/<div class="project-links" id="project-links">([\s\S]*?)<\/div>/)[1];

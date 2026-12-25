@@ -20,7 +20,7 @@ function icons(){
 }
 function shell(){
  const files=fs.readdirSync(root,{recursive:true}).map(s=>s.replaceAll('\\','/')).filter(s=>
-    s!=='sw.js'&&/\.(?:css|js|html|svg|png|webmanifest|woff2)$/.test(s)).sort();
+    s!=='sw.js'&&!(/^(learn|algorithms|solver)\//.test(s))&&/\.(?:css|js|html|svg|png|webmanifest|woff2)$/.test(s)).sort();
  const hash=crypto.createHash('sha256');
  for(const file of files)hash.update(file).update(read(file));
  const paths=files.map(f=>f==='index.html'?'./':f);
@@ -32,6 +32,7 @@ function content(){
    '/* release */\nconst VERSION='+JSON.stringify(version)+';\nconst FILES='+JSON.stringify(paths,null,1)+';\n/* end release */')
 }
 if(require.main===module){
+ require('./pages.cjs').build();
  icons();fs.writeFileSync(path.join(root,'sw.js'),content())
 }
 module.exports={shell,content};

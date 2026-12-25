@@ -195,7 +195,7 @@ function arConnect(state,recovery=false){
  // The tracker switches to live before returning an initial state.
  if(recovery)metrics.send('AR Recovery Accepted',{},a);
  else metrics.scanned(a.engine.scan);
- if(cube.asString()!==state){
+ if(book.preview||cube.asString()!==state){
    a.applying=true;
    try{start(Cube.fromString(state),'Physical cube',prefs.mode==='assess'?6:-1)}finally{a.applying=false}
  }

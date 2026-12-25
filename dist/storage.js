@@ -13,5 +13,6 @@ function readLocal(key,fallback){
  return fallback
 }
 function storeLocal(key,value){
+ if(key==='prefs'&&typeof book!=='undefined'&&book.preview&&book.savedMode)value={...value,mode:book.savedMode};
  try{localStorage.setItem('cubemage.'+key,JSON.stringify(value))}catch{}
 }

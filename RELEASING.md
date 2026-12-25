@@ -1,15 +1,15 @@
 # Releasing CubeMage
 
-The [development site](https://turnwise-cube-lab.nat-n.chatgpt.site/) is where changes are tried out. The private GitHub repository keeps release snapshots. The production address is [cubemage.natn.io](https://cubemage.natn.io/).
+The [development site](https://turnwise-cube-lab.nat-n.chatgpt.site/) is where changes are tried out. The GitHub repository keeps release snapshots. The production address is [cubemage.natn.io](https://cubemage.natn.io/).
 
 ## Sync a release
 
 Request **sync to GitHub** in the CubeMage project when a version is ready. Include a version number if you want to release an earlier build. The initial import went onto the empty default branch. Use a pull request for subsequent releases.
 
 1. Read `SOURCE_REVISION` from GitHub's current `main`. It holds the full commit ID of the last imported development snapshot. Identify the saved site version and its source commit for the new release.
-2. Compare the two source commits under `dist/`, `tests/`, `tools/`, `AR.md` and `SOLVER.md`. Include removals, asset changes and licence notices. Check the same paths against GitHub before replacing anything. Resolve any independent GitHub changes in the development project first, so a later sync cannot silently undo them.
+2. Compare the two source commits under `dist/`, `tests/`, `tools/`, `AR.md`, `SOLVER.md` and `PAGES.md`. Include removals, asset changes and licence notices. Check the same paths against GitHub before replacing anything. Resolve any independent GitHub changes in the development project first, so a later sync cannot silently undo them.
 3. Create a release branch based on current `main`. Copy just those paths from the selected source commit. Keep the GitHub workflow, npm files, README and release instructions in GitHub. Leave out hosting metadata, local recordings, dependencies and credentials.
-4. Run `npm ci` and `npm test` on Node 24. The camera replay that requires a local clip is optional. If the offline list is stale, regenerate it with `npm run pwa` in the development source and include the corrected snapshot. The deployed `dist/` should match the tested one.
+4. Run `npm ci` and `npm test` on Node 24. The pretest script runs `npm run build` to generate the public routes, sitemap and robots file before the same `dist/` directory goes to Pages. The camera replay that requires a local clip is optional. If the offline list is stale, regenerate it with `npm run pwa` in the development source and include the corrected snapshot. The deployed `dist/` should match the tested one.
 5. Update `SOURCE_REVISION` and open a PR describing the user-visible changes, development version, tests and any remaining device checks. Merge once the review and checks pass. A revision already in sync needs no new PR.
 
 To roll back, revert the release PR including its revision marker. To retry a deployment without changing code, run the Pages workflow on `main` from the Actions tab.
@@ -22,6 +22,7 @@ For initial setup, choose **GitHub Actions** as the source in [Settings → Page
 
 ## Smoke checks
 
+- Check that [a direct lesson link](https://cubemage.natn.io/algorithms/oll/27-sune/) and the [sitemap](https://cubemage.natn.io/sitemap.xml) are available.
 - Open the published URL on desktop and mobile. Turn a layer, undo it and load a lesson.
 - Start the camera over HTTPS. Check the scan, the switch to Twin and the camera direction in Angle.
 - Check **Settings → Ready offline**, then reload offline and try a virtual solve. The installed shortcut should reopen the same site.

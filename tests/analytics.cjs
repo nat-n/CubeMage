@@ -2,14 +2,16 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 const scripts=[...fs.readFileSync('dist/index.html','utf8').matchAll(/script src="([^"]+)"/g)].map(x=>x[1]).slice(1);
 assert(scripts.includes('analytics.js'));
-function run(hostname,check,blocked=false){
+function run(hostname,check,blocked=false,entry=''){
  const elements={},events=[],handlers={},workers=[];
  const document={
    querySelector:s=>elements[s]??={classList:{add(){},remove(){},contains:()=>false},dataset:{},setAttribute(){},addEventListener(){},
      close(){this.open=false},showModal(){this.open=true},scrollIntoView(){}},
-   querySelectorAll:()=>[],addEventListener(k,f){(handlers[k]??=[]).push(f)},body:{classList:{add(){},remove(){},contains:()=>false}}
+   querySelectorAll:()=>[],addEventListener(k,f){(handlers[k]??=[]).push(f)},body:{dataset:{entry},classList:{add(){},remove(){},contains:()=>false}}
  };
+ const local=new Map();
  const context={
+   localStorage:{setItem:(k,v)=>local.set(k,v),getItem:k=>local.get(k)},
    Cube:require('../dist/vendor/cube.js'),assert,document,console,structuredClone,location:{hostname},
    window:{addEventListener(){},scrollTo(){},plausible:(name,{props})=>events.push({name,props})},
    matchMedia:()=>({matches:true}),setInterval(){},clearTimeout(){},setTimeout:f=>f(),events,handlers,workers,
@@ -92,8 +94,98 @@ async function practice(){
 async function quiet(){
  action('scramble');action('mode:guide');await move('F');action('settings');assert.equal(events.length,0)
 }
+async function attribution(){
+ let now=100000;
+ Date.now=()=>now;
+ const minute=()=>{now+=60000;metrics.pulse()};
+ metrics.touch();
+ minute();
+ assert.equal(countEvent('Active Minute'),1);
+ assert.equal(lastProps('Active Minute').activity,'Practice');
+ minute();assert.equal(countEvent('Active Minute'),1);
+ action('mode:challenge');
+ assert.equal(lastProps('Mode Changed').previous,'Demonstrate');
+ metrics.touch();minute();
+ assert.equal(lastProps('Active Minute').mode,'Challenge');
+ document.hidden=true;metrics.pulse(true);minute();
+ document.hidden=false;active.timerState='paused';metrics.pulse(true);minute();
+ assert.equal(countEvent('Active Minute'),2);
+ active.timerState='running';auto=true;metrics.pulse();minute();auto=false;
+ assert.equal(lastProps('Active Minute').activity,'Playback');
+ ar={started:true,twin:true,engine:{stage:'scan'}};
+ metrics.pulse(true);minute();
+ assert.equal(lastProps('Active Minute').view,'Twin');
+ assert.equal(lastProps('Active Minute').activity,'Scanning');
+ ar.engine.stage='live';ar.twin=false;metrics.pulse(true);minute();
+ assert.equal(lastProps('Active Minute').view,'Camera');
+ assert.equal(lastProps('Active Minute').activity,'Practice');
+ assert.equal(countEvent('Active Minute'),5);
+ ar=null;metrics.pulse();
+ await move('F');await move("F'",'undo');await move("R'");
+ const solved=lastProps('Cube Solved');
+ assert.equal(solved.undos,'1');
+ assert.equal(solved.moves,'1');
+ assert.equal(solved.duration,'3-5m');
+ assert.equal(solved.efficiency,'Matched');
+ assert.equal(solved.independent,'Yes');
+ action('begin:O27');
+ assert.equal(lastProps('Lesson Started').section,'OLL cases');
+ assert(lastProps('Lesson Started').track);
+ await move('U');
+ action('begin:O26');
+ assert.equal(lastProps('Attempt Abandoned').moves,'1');
+ assert.equal(lastProps('Attempt Abandoned').reason,'New session');
+ assert.equal(countEvent('Attempt Abandoned'),1);
+}
+async function deep(){
+ const current=JSON.stringify({...active,state:cube.asString(),title:'Old puzzle'});
+ localStorage.setItem('cubemage.current',current);
+ prefs.mode='challenge';
+ book.positionCube();book.init();
+ assert.equal(countEvent('Lesson Opened'),1);
+ assert.equal(lastProps('Lesson Opened').section,'OLL cases');
+ assert.equal(active.lesson,'O27');
+ await book.control('page-demo');
+ assert(goalMet);
+ assert.equal(countEvent('Demonstration Completed'),1);
+ assert.equal(countEvent('Goal Reached')+countEvent('Cube Solved')+countEvent('Lesson Completed'),0);
+ assert.equal(localStorage.getItem('cubemage.current'),current);
+ assert.equal(readLocal('past',[]).length,0);
+ book.control('page-practise');
+ assert(!book.preview&&!goalMet);
+ assert.equal(prefs.mode,'challenge');
+ assert.equal(readLocal('current').lesson,'O27');
+ assert.equal(readLocal('past')[0].title,'Old puzzle');
+ for(const m of course.byId.O27.seq)await move(m,'keyboard');
+ assert.equal(countEvent('Lesson Completed'),1);
+ assert.equal(lastProps('Lesson Completed').independent,'Yes');
+ assert.equal(lastProps('Lesson Completed').moves,'7');
+}
+async function catalogue(){
+ const different=[];
+ for(const l of course.list){
+   const c=l.seed?new Cube().move(demo):course.initial(l);
+   const h=trainingPlan(c,l.path||'beginner',l.goal,l);
+   if(l.seq.length&&h.seq.join()!==l.seq.join())different.push(l.id);
+   let pos=0,route=h;
+   const session={lesson:l.id,method:l.path||'beginner',initial:c.asString(),aim:l.goal};
+   while(!goalReached(c,l.goal)&&pos<240){
+     const m=route.seq[route.pos];
+     assert(m,l.id);
+     if(l.seq.length)assert.equal(m,l.seq[pos],l.id);
+     c.move(m);
+     route=nextRoute(c,route,m,session,l.goal);pos++
+   }
+   assert(goalReached(c,l.goal),l.id);
+   if(l.seq.length)assert.equal(pos,l.seq.length,l.id);
+ }
+ assert.deepEqual(different,[])
+}
 (async()=>{
  await run('cubemage.natn.io',practice);
+ await run('cubemage.natn.io',attribution);
+ await run('cubemage.natn.io',deep,false,'lesson:O27');
+ await run('localhost',catalogue);
  for(const host of ['localhost','turnwise-cube-lab.nat-n.chatgpt.site'])await run(host,quiet);
  await run('cubemage.natn.io',quiet,true);
  console.log('Production interactions, milestones, deduplication, privacy and blocked analytics passed')

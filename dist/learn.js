@@ -11,9 +11,9 @@ function selectMode(back){
  '<div class="mode-note">The goal menu lets you change solving methods. You can use any mode with a scanned cube.</div>','modes')
 }
 function changeMode(id){
- const wasSolving=solving(),changed=prefs.mode!==id;
+ const wasSolving=solving(),changed=prefs.mode!==id,previous=metrics.mode();
  prefs.mode=id;storeLocal('prefs',prefs);view.hint=null;reveal=0;stopAuto();
- if(changed)metrics.send('Mode Changed');
+ if(changed)metrics.send('Mode Changed',{previous});
  const back=returnToLesson;returnToLesson=null;
  if(wasSolving!==solving()){
    hint=solvePlan(cube);
@@ -93,14 +93,15 @@ function coachHTML(){
  return out+'<div class="buttons hint-buttons">'+button(icon('Lightbulb')+labels[k],k===4?'explore':'reveal','primary')+reset+'</div>'
 }
 function giveHint(){
+ metrics.touch();
  reveal=Math.min(4,level()+1);active.hints=(active.hints||0)+1;save();render();
  metrics.send('Hint Requested',{level:['','Piece','Technique','Next move','Sequence'][reveal]},active,'hint:'+reveal);
  if(reveal===3)preview()
 }
-function completeLesson(){
- if(solving()||!active.lesson||active.credited||!active.index||!goalMet)return;
+function completeLesson(outcome){
+ if(book.preview||solving()||!active.lesson||active.credited||!active.index||!goalMet)return;
  active.credited=true;
- metrics.send('Lesson Completed',{lesson:metrics.lesson(active.lesson)});
+ metrics.send('Lesson Completed',{...metrics.lessonInfo(active.lesson),...outcome});
  const rec=learning.completed[active.lesson]||{attempts:0};
  rec.attempts++;rec.independent||=!active.hints&&active.steps.slice(0,active.index).every(s=>!s.coached&&['assess','challenge'].includes(s.mode));
  learning.completed[active.lesson]=rec;storeLocal('learning',learning)
@@ -145,7 +146,8 @@ function goalMenu(){
 function startLesson(id,alternative=false){
  const l=course.byId[id];if(!l)return;
  start(course.initial(l),l.name,l.goal,true,{lesson:id,alternative,method:l.path||'beginner'});
- metrics.send('Lesson Started',{lesson:metrics.lesson(id),variant:alternative?'Alternate':'Standard'});
+ metrics.touch();
+ metrics.send('Lesson Started',{...metrics.lessonInfo(id),variant:alternative?'Alternate':'Standard'});
  window.scrollTo(0,0)
 }
 function trainingAction(k,v){
@@ -193,17 +195,25 @@ function pattern(l,turns=0){
  }
  return '<svg viewBox="0 0 74 74" class="pattern" role="img" aria-label="Yellow face from below with neighbouring side stickers"><g transform="rotate('+(90*turns)+' 37 37)">'+a+'</g></svg>'
 }
+function algorithmMenu(){
+ book.show('algorithms','Cube algorithms');
+ modal('Cube algorithms',breadcrumb('Lessons','lessons')+course.sections.filter(s=>routes.sections[s.index].startsWith('algorithms/')).map(s=>
+   button('<span>'+s.title+'<small>'+s.desc+'</small></span>','section:'+s.index,'listbtn')).join(''),'learn')
+}
 function lessons(){
+ book.show('lessons','Lessons');
  const total=course.list.length,done=Object.keys(learning.completed).length;
  const body=course.tracks.map(([name,desc,svg],t)=>{
    const lessons=course.list.filter(l=>l.track===t),n=lessons.filter(l=>learning.completed[l.id]).length;
    return button('<i>'+icon(svg)+'</i><span><b>'+name+'</b><small>'+desc+'</small><span class="rail"><i style="width:'+100*n/lessons.length+'%"></i></span></span><span class="fraction">'+n+' / '+lessons.length+'</span>'+icon('ChevronRight'),'track:'+t,'track track'+t)
  }).join('');
  modal('Lessons','<div class="learn-home"><div class="line"><span>Choose a track</span><span>'+done+' of '+total+' complete</span></div>'+body+
- button(icon('BookOpen')+'Controls & notation','help','text-btn')+'</div>','learn')
+ '<div class="more-lessons">'+button('Algorithms','algorithms','text-btn')+'<a href="solver/">Cube solver</a>'+
+ button('Notation','help','text-btn')+'</div></div>','learn')
 }
 function breadcrumb(label,act){return button(icon('ChevronLeft')+label,act,'crumb')}
 function trackPage(t){
+ book.show('track:'+t,course.tracks[t][0]);
  const items=course.sections.filter(s=>s.t===t);
  const body=items.map(s=>{
    const n=s.items.filter(l=>learning.completed[l.id]).length;
@@ -213,6 +223,7 @@ function trackPage(t){
 }
 function sectionPage(i,back=false){
  const s=course.sections[i],large=s.items.length>10;
+ book.show('section:'+i,s.title);
  if(!back){filterText='';sectionScroll=0}
  modal(s.title,breadcrumb(course.tracks[s.t][0],'track:'+s.t)+
  (s.items.length>1?'<div class="section-tools">'+button(icon('Shuffle')+(prefs.mode==='assess'?'Random assessment':'Random challenge'),'surprise:'+i,'quiz-btn full')+
@@ -233,6 +244,7 @@ function sectionPage(i,back=false){
 }
 function lesson(id){
  const l=course.byId[id];if(!l)return;
+ book.show('lesson:'+id,l.name);
  if($('#lesson-list'))sectionScroll=dialog.scrollTop;
  const s=course.sections[l.section],completed=learning.completed[id];
  const caseArt=l.pair!=null?pairMap(l):l.case?'<div class="pattern-wrap">'+pattern(l)+'<small>Yellow from below · blue side at top</small></div>':'';
