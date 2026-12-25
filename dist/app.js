@@ -1,9 +1,17 @@
+// The site must keep working if either analytics script is blocked.
+const metrics=typeof CubeMetrics==='undefined'?{
+ send(){},action(){},turn(){},failed(){},scanStart(){},scanned(){},scanProgress(){},tracking(){},lessonInfo(){return {}},timing(){},end(){},pulse(){},touch(){},undo(){},resetGoal(){},mode(){}
+}:CubeMetrics;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 function icon(k,fill=false){
  return '<svg class="svg'+(fill?' fill':'')+'" aria-hidden="true" viewBox="0 0 24 24" fill="'+(fill?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+(ICONS[k]||'')+'</svg>'
 }
 $$('i[data-i]').forEach(i=>i.outerHTML=icon(i.dataset.i));
-const button=(text,act,cls='primary',rest='')=>'<button data-act="'+act+'" class="'+cls+'" '+rest+'>'+text+'</button>';
+const button=(text,act,cls='primary',rest='')=>{
+ const path=routes.url(act);
+ const tag=path?'a':'button';
+ return '<'+tag+(path?' href="'+path+'"':'')+' data-act="'+act+'" class="'+cls+'" '+rest+'>'+text+'</'+tag+'>'
+};
 const smallButton=(name,title,act)=>button(icon(name),act,'icon','aria-label="'+title+'" title="'+title+'"');
 const pretty=m=>m.replace("'","′");
 const dialog=$('#modal');
@@ -13,7 +21,10 @@ const linksOpen=()=>projectToggle.getAttribute('aria-expanded')==='true';
 function closeLinks(){
  if(linksOpen())projectToggle.setAttribute('aria-expanded','false')
 }
-projectToggle.onclick=()=>projectToggle.setAttribute('aria-expanded',String(!linksOpen()));
+projectToggle.onclick=()=>{
+ if(!linksOpen())metrics.send('Project Links Opened');
+ projectToggle.setAttribute('aria-expanded',String(!linksOpen()))
+};
 projectLinks.onclick=closeLinks;
 function dismissLinks(event){
  if(linksOpen()&&!event.target.closest('.wordmark'))closeLinks()
@@ -30,7 +41,7 @@ let busy=false,auto=false,playing=null,selected=null,modalPage='',clock=0,tickin
 function save(){
  active.ms=elapsed();active.goal=goal;active.plan=hint;active.goalMet=goalMet;
  active.state=cube.asString();
- storeLocal('current',active);
+ if(!book.preview)storeLocal('current',active);
 }
 // The session remembers the user's intent. Overlays and hidden tabs
 // suspend the clock temporarily without clearing a deliberate pause.
@@ -73,14 +84,18 @@ function controlTimer(reset){
      active.timerState='running';resume()
    }
  }
+ metrics.pulse(true);
+ metrics.send('Timer Used',{action:reset?'Reset':active.timerState==='running'?'Start or resume':'Pause'});
  save();timerUI();
  if(goalMet||cube.isSolved()){ $('#guidance').innerHTML=finishedHTML();if(ar)arCoach() }
 }
 setInterval(tick,300);
 function start(c,title,chosen=-1,backup=true,{keepView=false,...options}={}){
+ if(backup)metrics.end('New session');
  if(ar&&!ar.applying)exitAR(false);
  stopAuto();closeDialog();hidePad();
- if(backup&&active){
+ if(backup&&book.preview)book.commit(book.solve?'solve':undefined);
+ else if(backup&&active){
    freeze();save();archive.unshift({...active,date:Date.now()});archive=archive.slice(0,12);storeLocal('past',archive)
  }
  cube=c;goal=chosen;reveal=0;
@@ -88,17 +103,21 @@ function start(c,title,chosen=-1,backup=true,{keepView=false,...options}={}){
  hint=solvePlan(c);
  active.aim=prefs.mode==='assess'?6:targetFor(hint.stage,currentMethod());goalMet=met();
  ticking=false;
+ metrics.resetGoal();
  if(view){
    if(!keepView)view.frame=selectedLesson()&&hint.stage>=3?frame([.52,-1.15,.68]):home();
+   if(book.preview)book.orient();
    view.hint=null;view.spin=null;render()
  }
  save()
 }
 function restore(a){
+ metrics.end('History');
  if(ar)exitAR(false);
  freeze();stopAuto();hidePad();closeDialog();
  active=a;reveal=0;active.method??='beginner';cube=Cube.fromString(a.state);goal=a.goal??-1;hint=recoverWatch(cube,a.plan??plan(cube),a);active.aim??=targetFor(hint.stage,active.method);goalMet=!!a.goalMet;
  active.timerState??=active.index?'running':'ready';
+ metrics.resetGoal();
  resume();
  if(view){view.frame=home();view.hint=null;render();save()}
 }
@@ -131,6 +150,7 @@ function render(){
  renderGoal();
  lessonNow=solved||goalMet||awaitingSolve()?null:liveLesson(cube,hint);
  $('#guidance').innerHTML=solved||goalMet?finishedHTML():coachHTML();
+ metrics.pulse();book.paint();
  centerStep();
  updateMarkers();view.draw();if(ar)arCoach();else if(arExitNotice)showARExit()
 }
@@ -145,8 +165,12 @@ function ready(){return !busy&&!auto&&!dialog.open&&!view?.gesture}
 async function move(m,how='user',angle=0,cancel=false){
  if(busy||view.gesture)return;
  busy=true;
- const prior=structuredClone(hint),was=goalMet,coach=how==='coach',undo=how==='undo'||how==='cameraUndo',redo=how==='redo';
+ const prior=structuredClone(hint),was=goalMet,automatic=auto,coach=how==='coach',undo=how==='undo'||how==='cameraUndo',redo=how==='redo';
  try{
+  if(!cancel&&!undo&&!redo){
+    if(was)metrics.resetGoal();
+    metrics.touch()
+  }
   if(!cancel&&!undo&&active.timerState==='ready'){
     active.timerState='running';resume();timerUI()
   }
@@ -160,6 +184,7 @@ async function move(m,how='user',angle=0,cancel=false){
   const duration=(coach?(half?pace.half:pace.quarter):(angle?145:225)*(half?1.3:1))*speed();
   if(how!=='camera'&&!ar)await view.turn(m,duration,angle,cancel);
   if(cancel){view.draw();return}
+  if(book.preview&&!coach)book.turn();
   cube.move(inCentreFrame(m));
   if(undo){
    const step=active.steps[--active.index];
@@ -179,9 +204,12 @@ async function move(m,how='user',angle=0,cancel=false){
    active.steps.splice(active.index);
    active.steps.push({m,before:prior,after:hint,goal,met:goalMet,was,mode:prefs.mode,coached:coach,ms:elapsed(),timerRun:active.timerRun||0});active.index++;
    if(!followed||!hint.pos)reveal=0;
-   completeLesson()
+   const outcome=metrics.turn(how,was,automatic);
+   completeLesson(outcome)
   }
   if(undo||redo){
+   if(how==='cameraUndo')metrics.send('AR Turn Retracted',{},ar);
+   else{if(undo)metrics.undo();metrics.send(redo?'Redo':'Undo',{},active)}
    reveal=0;
    if(!solving()&&(hint.solver||hint.custom&&!active.lesson&&hint.lessonId||goal>=0&&hint.stage>=0&&hint.stage<=goal&&isPairStage(hint.stage,currentMethod())&&goal===1&&hint.pair!=null))hint=solvePlan(cube);
    goalMet=met()
@@ -196,8 +224,9 @@ async function move(m,how='user',angle=0,cancel=false){
  }finally{busy=false}
 }
 async function autopilot(){
- if(auto){stopAuto();render();return}
+ if(auto){metrics.send('Auto Paused');stopAuto();render();return}
  if(!ready()||goalMet||!hint.seq[hint.pos])return;
+ metrics.send('Auto Started',{speed:[.5,1,1.5,2,3].includes(prefs.speed)?prefs.speed+'x':'Other'});
  let run={};auto=true;playing=run;render();
  while(playing===run&&!goalMet&&!cube.isSolved()&&hint.seq[hint.pos]){
    await move(hint.seq[hint.pos],'coach');
@@ -255,6 +284,7 @@ function hidePad(){
 }
 function pad(f=null,slices=false,swap=false){
  if(!swap&&$('#pad').hidden===false&&selected===f){hidePad();return}
+ if(!swap&&!ar)metrics.send('Turn Pad Opened',{source:f?'Face':'Toolbar'},active);
  selected=f;let p=$('#pad');p.hidden=false;$('[data-act=pad]').setAttribute('aria-expanded','true');
  const names={M:'Middle like L',E:'Equator like D',S:'Standing like F'};
  const kind=f?CAP(NAMES[f])+' face · '+CAP(COLORS[f]):slices?'Middle layers':'Move controls';
@@ -267,22 +297,27 @@ function pad(f=null,slices=false,swap=false){
 }
 function modal(title,body,page=''){
  if(ar)arSuspend();
+ if(page!=='learn'&&page!=='modes'&&page!=='quiz')book.leave();
  stopAuto();freeze();modalPage=page;dialog.dataset.page=page;
  $('#modal-body').innerHTML='<div class="heading"><h2 id="title">'+title+'</h2>'+smallButton('X','Close','close')+'</div>'+body;
  if(!dialog.open)dialog.showModal();
+ metrics.pulse();
  dialog.scrollTop=0;
 }
 function closeDialog(){
+ book.leave();
  if(modalPage==='scan')stopCamera();
  modalPage='';if(dialog.open)dialog.close();
 }
-dialog.addEventListener('close',()=>{if(!dialog.open){stopCamera();if(scan){scan.photo=null;if(scan.fromAR)scan.fromAR=null}if(ar)arReturn();resume();render()}});
+dialog.addEventListener('close',()=>{if(!dialog.open){book.leave();stopCamera();if(scan){scan.photo=null;if(scan.fromAR)scan.fromAR=null}if(ar)arReturn();resume();render()}});
 dialog.addEventListener('click',e=>{if(e.target===dialog&&e.clientX!==0){const b=dialog.getBoundingClientRect();if(e.clientY<b.top||e.clientY>b.bottom||e.clientX<b.left||e.clientX>b.right)closeDialog()}});
 function choose(i){
+ const changed=goalMet||i!==goal||!!active.lesson;
+ if(changed)metrics.end('Goal change');
  goal=i;delete active.lesson;active.alternative=false;reveal=0;
  hint=trainingPlan(cube,currentMethod(),goal);
  active.aim=prefs.mode==='assess'?6:targetFor(hint.stage,currentMethod());
- goalMet=met();view.hint=null;closeDialog();render();save()
+ goalMet=met();if(changed)metrics.resetGoal();view.hint=null;closeDialog();render();save()
 }
 function settings(){
  const speeds=[.5,1,1.5,2,3].map(v=>button(v+'×','speed:'+v,prefs.speed===v?'on':'','aria-pressed="'+(prefs.speed===v)+'"')).join('');
@@ -291,7 +326,7 @@ function settings(){
  switches.map(([k,label])=>'<label class="setting"><span>'+label+'</span><input type="checkbox" class="switch" id="'+k+'" '+(prefs[k]?'checked':'')+'></label>').join('')+
  '<div id="install-row">'+CubeMageInstall.row()+'</div><div class="project-links">'+projectLinks.innerHTML+'</div></div>'+
  '<div class="dialogfoot">'+button(icon('CircleHelp')+'How to play','help','neutral')+button('Done','close')+'</div>','settings');
- for(let [k] of switches)$('#'+k).onchange=e=>{prefs[k]=e.target.checked;storeLocal('prefs',prefs);updateMarkers();view.draw()}
+ for(let [k] of switches)$('#'+k).onchange=e=>{prefs[k]=e.target.checked;metrics.send('Setting Changed',{setting:k,value:prefs[k]?'On':'Off'});storeLocal('prefs',prefs);updateMarkers();view.draw()}
 }
 function setSpeed(value){
  prefs.speed=value;storeLocal('prefs',prefs);
@@ -315,7 +350,7 @@ function help(){
  '<p>Tap the goal to change it. Your own turns update the route automatically. Practice progress and history stay in this browser.</p></div>'+button('Got it','close','primary full'))
 }
 const drills=[demo,"R' D R F D F'","D R D' R' D' B' D B","B R D R' D' B'","R D R' D R D2 R'","R D R' D' R' B R2 D' R' D' R D R' B'","R D' R D R D R D' R' D' R2"];
-function history(){
+function showHistory(){
  const moves=active.steps.slice(0,active.index).map(t=>pretty(t.m)).join(' ');
  modal('History','<h3>'+active.title+'</h3><p class="sub">'+active.index+(active.index===1?' move · ':' moves · ')+$('#timer').textContent+'</p>'+
  (moves?'<p class="log">'+moves+'</p>':'<p class="sub">Your turns will appear here.</p>')+
@@ -324,17 +359,20 @@ function history(){
 }
 function focus(){
  const full=document.body.classList.toggle('focus');
+ metrics.send('Expanded View',{value:full?'On':'Off'});
  const b=$('[data-act=focus]');b.innerHTML=icon(full?'Minimize':'Maximize');
  b.title=full?'Exit expanded view':'Expand cube';b.setAttribute('aria-label',b.title);hidePad();view.resize();window.scrollTo(0,0)
 }
-function action(act){
+function action(act,input='pad'){
  if(finishScramble)return;
  let [k,v]=act.split(':'),i=Number(v);
  if(study)return studyAction(k,v);
- if(k.startsWith('ar'))return arAction(k,v);
+ if(k==='share-page'||k.startsWith('page-'))return book.control(k);
+ if(k.startsWith('ar')){metrics.action(k,v);return arAction(k,v)}
  if(k==='timer'||k==='reset-timer')return controlTimer(k==='reset-timer');
  if(k==='auto'&&!ar&&(prefs.mode==='demo'||solving()))return autopilot();
  if(k==='modes'&&busy&&auto){
+   metrics.action(k,v);
    stopAuto();view.hint=null;
    const waitForTurn=()=>busy?setTimeout(waitForTurn,32):selectMode();
    waitForTurn();return
@@ -347,6 +385,7 @@ function action(act){
  if(ar&&['auto','step','scramble','reset','redo'].includes(k))return;
  if(ar&&k==='undo'){if(ar.engine.stage!=='scan')arAction('arundo');return}
  if(ar&&k==='turn'&&(ar.engine.stage==='scan'||!ar.manual))return;
+ metrics.action(k,v);
  if(k.startsWith('scan'))return scanAction(k,v);
  if(k==='padmode')return pad(null,v==='slices',true);
  if(ar?.manual&&k!=='turn')arAction('armanual');
@@ -358,7 +397,7 @@ function action(act){
  case 'review-last':openStudy(0,true);break;
  case 'practice':closeDialog();window.scrollTo({top:0,behavior:'smooth'});break;
  case 'home':busy=true;view.hint=null;view.look(home(),350*speed()).finally(()=>{busy=false;render()});break;
- case 'turn':move(v);break;
+ case 'turn':move(v,input);break;
  case 'step':if(!goalMet&&hint.seq[hint.pos])move(hint.seq[hint.pos],'coach');break;
  case 'undo':if(active.index)move(inverse(active.steps[active.index-1].m),'undo');break;
  case 'redo':if(active.index<active.steps.length)move(active.steps[active.index].m,'redo');break;
@@ -378,11 +417,15 @@ function action(act){
  case 'continue':choose(-1);if(active.index)resume();break;
  case 'peek':if(hint.pos===i)preview();else openStudy(i+1);break;
  case 'lessons':lessons();break;
+ case 'algorithms':algorithmMenu();break;
  case 'lesson':lesson(v);break;
  default:trainingAction(k,v);break;
- case 'history':history();break;
+ case 'history':showHistory();break;
  case 'load':{
-  freeze();save();let a=archive.splice(i,1)[0];archive.unshift({...active,date:Date.now()});storeLocal('past',archive);restore(a);break
+  freeze();save();let a=archive.splice(i,1)[0];
+  if(book.preview){storeLocal('past',archive);book.commit()}
+  else{archive.unshift({...active,date:Date.now()});storeLocal('past',archive)}
+  restore(a);break
  }
  case 'settings':settings();break;
  case 'install':CubeMageInstall.open();break;
@@ -391,7 +434,17 @@ function action(act){
  case 'help':help();break
  }
 }
-document.addEventListener('click',e=>{let b=e.target.closest('[data-act]');if(b&&!b.disabled)action(b.dataset.act)});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
+ const act=b.dataset.act;
+ if(b.tagName==='A'){
+   if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||e.button>0)return;
+   if(act==='practice'&&book.preview)return;
+   if(act.startsWith('lesson:')&&!ar&&navigator.onLine!==false)return;
+   e.preventDefault()
+ }
+ action(act)
+});
 document.addEventListener('keydown',e=>{
  if(dialog.open||e.altKey||e.target?.tagName==='SELECT'||e.target?.tagName==='INPUT')return;
  const k=e.key.toUpperCase();
@@ -407,7 +460,7 @@ document.addEventListener('keydown',e=>{
  if((e.ctrlKey||e.metaKey)&&k==='Z'){e.preventDefault();action(e.shiftKey?'redo':'undo');return}
  if(e.ctrlKey||e.metaKey)return;
  if(k==='ESCAPE'){if(ar&&ar.manual)arAction('armanual');else if(!$('#pad').hidden)hidePad();else if(document.body.classList.contains('focus'))focus();else {stopAuto();view.hint=null;render()}return}
- if((FACES+'MES').includes(k)&&k.length===1&&!e.repeat){e.preventDefault();action('turn:'+k+(e.shiftKey?"'":""))}
+ if((FACES+'MES').includes(k)&&k.length===1&&!e.repeat){e.preventDefault();action('turn:'+k+(e.shiftKey?"'":""),'keyboard')}
  if((k==='?'||k==='H')&&!busy)help()
 });
 function hideStudio(){
@@ -425,8 +478,20 @@ function showStudio(){
 }
 document.addEventListener('visibilitychange',()=>document.hidden?hideStudio():showStudio());
 window.addEventListener('pagehide',()=>{hideStudio();stopCamera()});
-window.addEventListener('pageshow',e=>{if(e.persisted)showStudio()});
+window.addEventListener('pageshow',e=>{
+ if(!e.persisted)return;
+ // A linked exercise may have become the saved session while the previous
+ // document was in the back-forward cache. Never overwrite it on return.
+ if(!book.preview){
+   const latest=readLocal('current',null);
+   if(latest&&(latest.started!==active.started||latest.state!==active.state||latest.index!==active.index)){
+     location.reload();return
+   }
+ }
+ showStudio()
+});
 const saved=readLocal('current',null);
-if(saved&&!legal(saved.state))restore(saved);else start(new Cube().move(demo),'Starter cube',-1,false);
-view=new CubeView($('#cube'),()=>stateShown().asString(),()=>({...prefs,ready:()=>ready()&&!study?.play,inspect:!!study,orbited:()=>study?drawStudy():render(),move:(m,a,c)=>{hidePad();move(m,'user',a,c)},select:(f,p)=>study?pickPiece(p):f?pad(f):hidePad()}));
-render();document.fonts.ready.then(()=>view.draw())
+if(book.preview)book.positionCube();
+else if(saved&&!legal(saved.state))restore(saved);else start(new Cube().move(demo),'Starter cube',-1,false);
+view=new CubeView($('#cube'),()=>stateShown().asString(),()=>({...prefs,ready:()=>ready()&&!study?.play,inspect:!!study,orbited:()=>{metrics.send('Cube Rotated',{},active);study?drawStudy():render()},move:(m,a,c)=>{hidePad();move(m,'drag',a,c)},select:(f,p)=>study?pickPiece(p):f?pad(f):hidePad()}));
+book.orient();book.init();render();document.fonts.ready.then(()=>view.draw())

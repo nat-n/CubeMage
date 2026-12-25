@@ -84,6 +84,7 @@ function newScan(){
 function scanStart(msg=''){
  stopCamera();
  if(!scan)scan=newScan();
+ metrics.scanStart(scan.model);
  scan.photo=null;
  const n=Object.keys(scan.model.reads).length;
  const art='<div class="scan-art" aria-hidden="true"><div class="aim">'+[0,1,2,3].map(i=>'<i></i>').join('')+
@@ -185,6 +186,7 @@ function scanHint(){
 }
 function modelPanel(){
  const m=scan.model,r=m.result,s=m.summary();
+ metrics.scanProgress(m,s);
  let caption=s.observed+' seen'+(s.inferred?' · '+s.inferred+' inferred':'');
  const short=r.status==='conflict'?'Check faces':scan.fromAR&&s.seen<6?'Scan all faces':r.status==='unique'?'Ready':s.missing?s.missing+' missing':'Check rotation';
  $('#live-model').innerHTML='<div class="line model-head"><strong>'+s.seen+' of 6 faces seen</strong><span class="'+r.status+'">'+short+'</span></div>'+
@@ -221,9 +223,15 @@ async function openCamera(){
    CameraInput.controls($('.automatic'),track,()=>{scan.model.tracks={};openCamera()});
    if(track)track.onended=()=>{if(id===request)scanStart('Camera disconnected. Reopen it to continue.')};
    await video.play();
-   if(id===request)watchVideo(video,id)
+   if(id===request){
+     metrics.send('Scan Camera Ready',{},scan);
+     watchVideo(video,id)
+   }
  }catch(e){
-   if(id===request&&dialog.open)scanStart('Camera unavailable. Allow camera access or open CubeMage directly in Safari or Chrome. You can also use photos or manual entry.')
+   if(id===request&&dialog.open){
+     metrics.failed(e,'Scanner');
+     scanStart('Camera unavailable. Allow camera access or open CubeMage directly in Safari or Chrome. You can also use photos or manual entry.')
+   }
  }
 }
 function watchVideo(video,id){
@@ -280,6 +288,7 @@ function loadScan(){
  const r=scan.model.result;
  if(r.status!=='unique'||legal(r.state)||scan.fromAR&&Object.keys(scan.model.reads).length<6)return false;
  const fromAR=scan.fromAR;
+ metrics.scanned(scan.model,fromAR?'AR editor':scan.mode==='live'?'Camera':scan.mode==='still'?'Photo':'Editor');
  stopCamera();
  if(fromAR&&cube.asString()===r.state)closeDialog();
  else start(Cube.fromString(r.state),'Physical cube');

@@ -2,8 +2,9 @@
 // media, puzzle history, platform endpoints or third-party requests.
 'use strict';
 /* release */
-const VERSION="8fd9343543cece0c";
+const VERSION="52a536fcecf07a5a";
 const FILES=[
+ "analytics.js",
  "app.js",
  "ar-geometry.js",
  "ar-perception.js",
@@ -16,6 +17,7 @@ const FILES=[
  "ar-worker.js",
  "ar.css",
  "ar.js",
+ "book.js",
  "camera-worker.js",
  "camera.js",
  "cases.js",
@@ -34,6 +36,8 @@ const FILES=[
  "learn.js",
  "logo.svg",
  "manifest.webmanifest",
+ "pages.css",
+ "routes.js",
  "scan.js",
  "scanner.css",
  "solve.js",

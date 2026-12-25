@@ -34,7 +34,7 @@ button.install-entry{color:var(--deep)}
    --mobile-nav:calc(46px + var(--bottom) - var(--nav-trim))
  }
  nav{padding-bottom:max(0px,var(--bottom) - 6px - var(--nav-trim))}
- nav button{gap:2px;min-height:44px}
+ nav :is(button,a){gap:2px;min-height:44px}
 }
 @media(display-mode:standalone) and (orientation:landscape){
  .in-ar:not(.studying):not(.focus) nav{padding-right:env(safe-area-inset-right)}

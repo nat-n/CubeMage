@@ -38,7 +38,10 @@ function adjustTwin(a,reset=false){
    prefs.twinAngles={...prefs.twinAngles,[id]:{pitch:+pitch.value,yaw:+yaw.value,opposite:side.value==='opposite'}};
    a.frozen=false;a.still=null
  }
- const store=()=>storeLocal('prefs',prefs);
+ const store=()=>{
+   metrics.send('Twin Adjusted',{},a);
+   storeLocal('prefs',prefs)
+ };
  pitch.oninput=yaw.oninput=()=>update(true);
  pitch.onchange=yaw.onchange=store;
  side.onchange=()=>{show(twinAngles(side.value==='opposite'));update(true);store()};

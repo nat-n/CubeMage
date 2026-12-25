@@ -195,8 +195,8 @@
  .in-ar:not(.studying):not(.focus) .play{position:sticky;top:0}
  .in-ar:not(.studying) .stage-head{padding:4px 8px;min-height:48px}
  .in-ar:not(.studying):not(.focus) nav{display:flex;position:fixed;left:51%;bottom:0;width:49%;height:calc(50px + env(safe-area-inset-bottom));padding:0 4px env(safe-area-inset-bottom);background:white;border-top:1px solid var(--line);gap:0}
- .in-ar nav button{font-size:13px;flex:1;flex-direction:row}
- .in-ar nav button svg,.in-ar nav button:after{display:none}
+ .in-ar nav :is(button,a){font-size:13px;flex:1;flex-direction:row}
+ .in-ar nav :is(button,a) svg,.in-ar nav :is(button,a):after{display:none}
  .in-ar .metrics{gap:6px;font-size:14px}
  .in-ar .metrics b{font-size:15px}
  .in-ar .stopwatch button{padding-inline:7px;gap:4px;min-height:38px}

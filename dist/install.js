@@ -58,7 +58,7 @@ const CubeMageInstall=(()=>{
    }catch{instructions()}
  }
  async function copy(){
-   const url=new URL('./',location.href).href;
+   const url=new URL('./',document.baseURI||location.href).href;
    const node=document.querySelector('#install-link');
    if(!node)return;
    try{await agent.clipboard.writeText(url);node.textContent='Link copied'}
@@ -70,7 +70,8 @@ const CubeMageInstall=(()=>{
    const sw=agent.serviceWorker;
    if(!sw||!window.isSecureContext)return update(unavailable);
    try{
-     const registration=await sw.register('./sw.js',{scope:'./',updateViaCache:'none'});
+     const root=new URL('./',document.baseURI||location.href);
+     const registration=await sw.register(new URL('sw.js',root).href,{scope:root.href,updateViaCache:'none'});
      const active=registration.active||(await sw.ready).active;
      const channel=new MessageChannel();
      const complete=await new Promise(resolve=>{

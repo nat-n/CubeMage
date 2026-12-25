@@ -6,6 +6,8 @@
     "node": ">=24"
   },
   "scripts": {
+    "build": "node tools/pages.cjs",
+    "pretest": "npm run build",
     "test": "node --test --test-concurrency=2 --test-reporter=spec \"tests/*.cjs\"",
     "pwa": "node tools/pwa.cjs"
   },

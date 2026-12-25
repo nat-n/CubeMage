@@ -29,7 +29,7 @@ function camera(){
  const track={readyState:'live',muted:false,stops:0,stop(){this.readyState='ended';this.stops++}};
  return {active:true,track,getTracks:()=>[track],getVideoTracks:()=>[track]}
 }
-const context={Cube:require(root+'vendor/cube.js'),assert,document,window,console,camera,structuredClone,
+const context={location:{hostname:'cubemage.natn.io'},Cube:require(root+'vendor/cube.js'),assert,document,window,console,camera,structuredClone,
  matchMedia:()=>({matches:true}),setInterval(){},setTimeout(){},clearTimeout(){},performance,
  requestAnimationFrame(fn){frames.set(++counter,fn);return counter},cancelAnimationFrame(id){frames.delete(id)},
  runAnimationFrame(t){for(const [id,fn] of [...frames]){frames.delete(id);fn(t)}},
@@ -37,6 +37,8 @@ const context={Cube:require(root+'vendor/cube.js'),assert,document,window,consol
  navigator:{mediaDevices:{}},localStorage:{setItem:(k,v)=>cache.set(k,v),getItem:k=>cache.get(k)}};
 async function test(){
  view={frame:home(),draw(){},resize(){this.redrawn=true},async turn(){}};
+ const events=[];
+ window.plausible=(name,{props})=>events.push({name,props});
  let now=50000,requests=0;
  Date.now=()=>now;
  const physical=new Cube().move(demo);
@@ -180,14 +182,17 @@ async function test(){
  await openAR();arAction('arpause');ar.video.play=async()=>{throw Error('camera stopped')};
  arAction('arpause');await Promise.resolve();is3D();
  $('#lens video').play=async function(){this.paused=false};
+ const liveCount=events.length;
  await openAR({});const recording=ar;visible(false);visible(true);
  assert.equal(ar,recording);assert(ar.paused);arAction('arpause');assert(!ar.paused);
  ar.video.onended();assert(ar.ended);assert.equal(ar,recording);exitAR();is3D();
  assert.equal(position(),snapshot);
+ assert.equal(events.length,liveCount,'no analytics for replay');
  // Auto-correcting a guided regrip must restore both the move log
  // and the previous coaching step without interrupting the camera.
  await openAR(null,cube.asString());
  const checkpoint=position(),old=cube.asString(),e=ar.engine;
+ const fromTurn=events.length;
  e.sync(old,now,true);
  const m=hint.seq[hint.pos]||'F';
  ar.visual.process=()=>{
@@ -199,6 +204,8 @@ async function test(){
  ar.visual.process=()=>{e.sync(old,now,true);return {retract:m}};
  arRead(ar,{faces:[]},ar.epoch,now+200);
  assert.equal(checkpoint,position());assert.equal(e.stage,'live');
+ assert.equal(events.slice(fromTurn).filter(x=>x.name==='AR First Turn').length,1);
+ assert.equal(events.at(-1).name,'AR Turn Retracted');
  assert.equal(e.lock.state,cube.asString());assert.equal(readLocal('current').state,old);
  exitAR();
  const motionPreference=matchMedia;
@@ -231,6 +238,7 @@ async function test(){
    pending={count:6,ready};action('araccept');
    assert.equal(ar.engine.stage,'live');assert.equal(cube.asString(),ready);
    assert.equal(archive[0].state,before);
+   assert.equal(events.filter(x=>x.name==='AR Recovery Accepted').length,1);
    exitAR()
  }
  // The live track decides the initial Twin viewpoint, even if it
@@ -293,6 +301,22 @@ async function test(){
    expectView(false,0);exitAR();
    console.log('Front and rear Twin defaults, Camera to Twin, anonymous inputs and saved viewpoint overrides passed.')
  }
+ // The initial six-face scan transitions to live inside the tracker.
+ events.length=0;
+ media.getUserMedia=async()=>camera();
+ prefs.arView='twin';
+ await action('arstart');
+ const state=cube.asString();
+ ar.visual.process=()=>{ar.engine.sync(state,now,true);return {initial:state}};
+ arRead(ar,{faces:[]},ar.epoch,now);
+ assert.equal(events.map(x=>x.name).join(), 'AR Requested,AR Started,AR Synced');
+ assert(events.every(x=>x.props.view==='Twin'));
+ exitAR();
+ media.getUserMedia=async()=>{throw Object.assign(Error('Sensitive label'),{name:'NotAllowedError'})};
+ await action('arstart');
+ assert.equal(events.at(-1).name,'Camera Failed');
+ assert.equal(events.at(-1).props.reason,'Permission');
+ assert(!/Sensitive|device-\d|[URFDLB]{54}/.test(JSON.stringify(events)));
  console.log('Camera interruptions, background and restore, stale requests, timers, pauses and recording replay passed.')
 }
 vm.runInNewContext(source.slice(0,source.indexOf("const saved=readLocal('current'"))+'\n('+test.toString()+')()',context)

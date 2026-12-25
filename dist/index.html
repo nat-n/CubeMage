@@ -1,14 +1,15 @@
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>CubeMage · 3×3 Cube Coach</title>
-<meta name="description" content="Point your camera at a cube for live, step-by-step coaching, or practise on a virtual cube in your browser.">
+<base href="./">
+<title>CubeMage · Learn to solve a 3×3 Rubik’s Cube</title>
+<meta name="description" content="Learn to solve a 3×3 Rubik’s Cube with live camera coaching, an interactive cube solver and step-by-step lessons for beginners and CFOP cubers.">
 <link rel="canonical" href="https://cubemage.natn.io/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CubeMage">
 <meta property="og:url" content="https://cubemage.natn.io/">
 <meta property="og:title" content="CubeMage · Learn to solve a 3×3 cube">
-<meta property="og:description" content="Point your camera at a cube for live, step-by-step coaching, or practise on a virtual cube in your browser.">
+<meta property="og:description" content="Learn to solve a 3×3 Rubik’s Cube with live camera coaching, an interactive cube solver and step-by-step lessons for beginners and CFOP cubers.">
 <meta property="og:image" content="https://cubemage.natn.io/cubemage-share.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
@@ -16,7 +17,7 @@
 <meta property="og:image:alt" content="CubeMage logo above a colourful 3×3 cube mid-turn inside a purple camera viewfinder.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="CubeMage · Learn to solve a 3×3 cube">
-<meta name="twitter:description" content="Point your camera at a cube for live, step-by-step coaching, or practise on a virtual cube in your browser.">
+<meta name="twitter:description" content="Learn to solve a 3×3 Rubik’s Cube with live camera coaching, an interactive cube solver and step-by-step lessons for beginners and CFOP cubers.">
 <meta name="twitter:image" content="https://cubemage.natn.io/cubemage-share.jpg">
 <meta name="twitter:image:alt" content="CubeMage logo above a colourful 3×3 cube mid-turn inside a purple camera viewfinder.">
 <!-- Keep preview and local visits out of Plausible. -->
@@ -40,18 +41,18 @@ if (location.hostname === 'cubemage.natn.io') {
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
 <link rel="icon" href="logo.svg"><link rel="preload" href="vendor/sans.woff2" as="font" type="font/woff2" crossorigin>
 <link href="style.css" rel="stylesheet"><link href="scanner.css" rel="stylesheet"><link href="teaching.css" rel="stylesheet">
-<link href="training.css" rel="stylesheet"><link href="ar.css" rel="stylesheet"><link href="twin.css" rel="stylesheet"><link href="install.css" rel="stylesheet"></head>
+<link href="training.css" rel="stylesheet"><link href="ar.css" rel="stylesheet"><link href="twin.css" rel="stylesheet"><link href="install.css" rel="stylesheet"><link href="pages.css" rel="stylesheet"></head>
 <body>
 <header><div class="nav">
   <div class="wordmark">
     <img src="logo.svg" width="36" height="38" alt="">CubeMage
     <button type="button" id="project-toggle" aria-label="CubeMage links" aria-expanded="false" aria-controls="project-links"><i data-i="ChevronDown"></i></button>
     <div class="project-links" id="project-links">
-      <a href="https://github.com/nat-n/CubeMage" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="View CubeMage on GitHub">
+      <a href="https://github.com/nat-n/CubeMage" target="_blank" rel="noopener noreferrer" data-project="github" aria-label="GitHub" title="View CubeMage on GitHub">
         <svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/></svg>
         <span>GitHub</span>
       </a>
-      <a href="https://www.buymeacoffee.com/natn" target="_blank" rel="noopener noreferrer" aria-label="Buy me a coffee" title="Buy me a coffee">
+      <a href="https://www.buymeacoffee.com/natn" target="_blank" rel="noopener noreferrer" data-project="coffee" aria-label="Buy me a coffee" title="Buy me a coffee">
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
           <path d="M5.5 2.3v2.8 M10 2.3v2.8 M14.5 2.3v2.8 M18 8.5h.8a3.6 3.6 0 1 1 0 7.2H18"/>
           <path fill="#ffda64" d="M2.4 8.5H18v8a4.5 4.5 0 0 1-4.5 4.5H6.9a4.5 4.5 0 0 1-4.5-4.5Z"/>
@@ -61,15 +62,17 @@ if (location.hostname === 'cubemage.natn.io') {
     </div>
   </div>
   <nav aria-label="Main">
-    <button class="current" data-act="practice"><i data-i="Box"></i>Practice</button>
-    <button data-act="lessons"><i data-i="BookOpen"></i>Lessons</button>
+    <a class="current" href="./" data-act="practice"><i data-i="Box"></i>Practice</a>
+    <a href="learn/" data-act="lessons"><i data-i="BookOpen"></i>Lessons</a>
     <button data-act="history"><i data-i="History"></i>History</button>
   </nav>
   <div class="navright"><button class="scanBtn" data-act="scan" aria-label="Scan cube"><i data-i="ScanLine"></i><span>Scan<span class="scan-suffix"> cube</span></span></button><button class="icon" data-act="settings" title="Settings" aria-label="Settings"><i data-i="Settings"></i></button></div>
 </div></header>
+<!-- directory -->
 <main>
  <section class="play" aria-label="Practice cube">
   <div class="stage-head">
+    <!-- trail -->
     <div class="preview-top"><b>Sequence preview</b><span id="demo-position"></span><button data-act="exit-study"><i data-i="X"></i>Done</button></div><div class="metrics">
       <div class="stopwatch" role="group" aria-label="Practice timer">
         <button data-act="timer" id="timer-toggle" aria-label="Start timer" title="Start timer"><span id="timer-symbol"></span><b id="timer">00:00</b></button>
@@ -86,7 +89,7 @@ if (location.hostname === 'cubemage.natn.io') {
       <button class="icon" data-act="focus" title="Expand cube" aria-label="Expand cube"><i data-i="Maximize"></i></button>
     </div>
   </div>
-  <div id="space"><div id="shadow"></div><canvas id="cube" tabindex="0" aria-label="3D cube. Drag any layer to turn, drag outside to orbit or tap a face for turn controls. Use R, L, U, D, F, B or M, E, S for slices and Shift for inverse turns."></canvas>
+  <div id="space"><div id="shadow"></div><!-- diagram --><canvas id="cube" tabindex="0" aria-label="3D cube. Drag any layer to turn, drag outside to orbit or tap a face for turn controls. Use R, L, U, D, F, B or M, E, S for slices and Shift for inverse turns."></canvas>
    <div id="lens" hidden>
      <canvas id="camera-picture" aria-label="Live camera with cube tracking"></canvas>
      <div id="ar-dock">
@@ -137,13 +140,15 @@ if (location.hostname === 'cubemage.natn.io') {
    <div id="ar-prompt" role="status"></div>
    <div id="ar-fix"></div>
  </aside>
+ <!-- overview -->
  <aside class="sheet" id="breakdown" aria-label="How this sequence works"></aside><aside id="coach">
-    <div class="coach-head"><div class="bot" aria-hidden="true"><span></span><b></b><u></u></div><h1>Coach</h1><button id="mode" data-act="modes" class="mode-select" aria-haspopup="dialog"></button><button class="icon" data-act="help" aria-label="How coaching works" title="How coaching works"><i data-i="CircleHelp"></i></button></div>
+    <div class="coach-head"><div class="bot" aria-hidden="true"><span></span><b></b><u></u></div><h1>Coach<span class="visually-hidden"> for solving a 3×3 Rubik’s Cube</span></h1><button id="mode" data-act="modes" class="mode-select" aria-haspopup="dialog"></button><button class="icon" data-act="help" aria-label="How coaching works" title="How coaching works"><i data-i="CircleHelp"></i></button></div>
     <div id="goal"></div>
     <div id="guidance"></div>
  </aside>
 </main>
+<noscript><section class="offline-guide"><h2>Learn to solve a 3×3 cube</h2><p>Explore <a href="learn/">interactive lessons</a>, browse the <a href="algorithms/">algorithm library</a> or use the <a href="solver/">cube solver</a>. Enable JavaScript for the 3D cube and camera.</p></section></noscript>
 <dialog id="modal" aria-labelledby="title"><div id="modal-body"></div></dialog>
 <div id="toast" role="status"></div>
-<script src="vendor/cube.js"></script><script src="vendor/icons.js"></script><script src="coach.js"></script><script src="view.js"></script><script src="inference.js"></script><script src="vision.js"></script><script src="tracker.js"></script><script src="camera.js"></script><script src="scan.js"></script><script src="teaching.js"></script><script src="explore.js"></script><script src="cases.js"></script><script src="cfop.js"></script><script src="curriculum.js"></script><script src="training.js"></script><script src="solve.js"></script><script src="storage.js"></script><script src="learn.js"></script><script src="ar-perception.js"></script><script src="ar-vision.js"></script><script src="ar-geometry.js"></script><script src="ar-pose.js"></script><script src="ar-track.js"></script><script src="ar-scene.js"></script><script src="ar-view.js"></script><script src="ar-render.js"></script><script src="twin.js"></script><script src="twin-ui.js"></script><script src="ar.js"></script><script src="install.js"></script><script src="app.js"></script>
+<script src="vendor/cube.js"></script><script src="vendor/icons.js"></script><script src="coach.js"></script><script src="view.js"></script><script src="inference.js"></script><script src="vision.js"></script><script src="tracker.js"></script><script src="camera.js"></script><script src="scan.js"></script><script src="teaching.js"></script><script src="explore.js"></script><script src="cases.js"></script><script src="cfop.js"></script><script src="curriculum.js"></script><script src="routes.js"></script><script src="training.js"></script><script src="solve.js"></script><script src="storage.js"></script><script src="learn.js"></script><script src="ar-perception.js"></script><script src="ar-vision.js"></script><script src="ar-geometry.js"></script><script src="ar-pose.js"></script><script src="ar-track.js"></script><script src="ar-scene.js"></script><script src="ar-view.js"></script><script src="ar-render.js"></script><script src="twin.js"></script><script src="twin-ui.js"></script><script src="ar.js"></script><script src="install.js"></script><script src="analytics.js"></script><script src="book.js"></script><script src="app.js"></script>
 </body></html>

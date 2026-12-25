@@ -26,8 +26,12 @@ const solutionSearch=(()=>{
     return Array.isArray(seq)&&seq.length>0&&seq.every(m=>/^[URFDLB](2|')?$/.test(m))&&
       cube.clone().move(seq.join(' ')).isSolved()
   }
+  function ready(j,route){
+    metrics.send('Solution Ready',{route,wait:metrics.timing(Date.now()-j.started)},active)
+  }
   function install(j,seq,optimal){
     if(!isCurrent(j)||!verified(seq)||optimal&&seq.length>20)return false;
+    ready(j,optimal?'Optimal':'Quick');
     if(optimal)remember(cube,seq);
     else stop();
     job=null;
@@ -41,6 +45,7 @@ const solutionSearch=(()=>{
     if(!isCurrent(j)||j.stopped||j.failed)return;
     worker?.terminate();worker=null;
     j.failed=true;
+    metrics.send('Solve Failed',{},active);
     render()
   }
   function listen(j,data){
@@ -102,7 +107,8 @@ const solutionSearch=(()=>{
     }
     if(job&&isCurrent(job))return;
     if(job)stop();
-    const j=job={id:++serial,session:active,state:cube.asString(),quick};
+    const j=job={id:++serial,session:active,state:cube.asString(),quick,started:Date.now()};
+    metrics.send('Solve Started',{},active);
     // The fixed starter was exhausted through depth 17 offline. Store
     // its verified optimum by position, never by session title.
     if(j.state==='UUBLUBFUUFDDRRDDULUFLFFUBRFDDLBDLRRUBDRFLLFLRLBRFBRBBD'&&new Cube().move(demo).asString()===j.state){
@@ -110,6 +116,7 @@ const solutionSearch=(()=>{
     }
     if(proven.has(j.state)){
       hint={...blankRoute(cube),solver:'optimal',seq:proven.get(j.state)};
+      ready(j,'Cached optimal');
       job=null;resume();return
     }
     try{
@@ -118,21 +125,24 @@ const solutionSearch=(()=>{
       worker.onerror=worker.onmessageerror=()=>fail(j);
       worker.postMessage(quick?{id:j.id,state:j.state,quick:true}:{id:j.id,prepare:true})
     }catch{
-      worker?.terminate();worker=null;j.failed=true
+      worker?.terminate();worker=null;j.failed=true;
+      metrics.send('Solve Failed',{},active)
     }
   }
   function action(key){
     if(!job||!isCurrent(job))return;
     if(key==='fast'){
+      if(!job.quick||job.failed||job.stopped)metrics.send('Quick Solve',{route:job.candidate?'Existing':'Search',wait:metrics.timing(Date.now()-job.started)});
       if(job.candidate)return install(job,job.candidate,false);
       if(job.stopped||job.failed){stop();request(true)}
       else if(job.quick)return;
       else job.quick=true
     }
     if(key==='stop'){
+      metrics.send('Solve Stopped',{wait:metrics.timing(Date.now()-job.started)});
       worker?.terminate();worker=null;job.stopped=true;job.id=++serial
     }
-    if(key==='retry')stop();
+    if(key==='retry'){metrics.send('Solve Retried');stop()}
     render()
   }
   function panel(){

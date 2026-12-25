@@ -9,3 +9,10 @@ coverage/
 *.MOV
 *.mp4
 *.webm
+
+# Derived from the static shell and the course by tools/pages.cjs.
+/dist/learn/
+/dist/algorithms/
+/dist/solver/
+/dist/sitemap.xml
+/dist/robots.txt

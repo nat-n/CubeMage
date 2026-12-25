@@ -66,6 +66,7 @@ const CameraInput=(()=>{
      select.append(option)
    }
    select.onchange=()=>{
+     metrics.send('Camera Selected');
      prefs.cameraId=select.value;storeLocal('prefs',prefs);change?.()
    };
    host.innerHTML=icon('Camera');
@@ -88,6 +89,7 @@ const CameraInput=(()=>{
    };
    btn.onclick=()=>{
      prefs.mirror={...prefs.mirror,[key(track)]:!mirrored(track)};
+     metrics.send('Mirror Changed',{value:mirrored(track)?'On':'Off'});
      storeLocal('prefs',prefs);apply()
    };
    apply();

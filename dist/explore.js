@@ -18,7 +18,7 @@ function lessonFocus(){
  return {l,g,k,p,c,end,at,to}
 }
 function updateMarkers(){
- if(solving()&&!study){view.marks=null;return}
+ if((solving()||book.preview)&&!study){view.marks=null;return}
  const info=lessonFocus();
  if(!info||(!study&&(!prefs.markers||!showPiece()))||(!ar&&document.body.classList.contains('focus'))){view.marks=null;return}
  const {l,p,c,at,to,end}=info;
@@ -122,6 +122,7 @@ function openStudy(at=0,prior=false){
  }
  if(!l)return;
  stopAuto();hidePad();const oldTick=ticking;freeze();if(ar)arSuspend();
+ metrics.send('Sequence Explored',{source:prior?'Review':ar?'AR':'Coach'});
  study={l,k:at,frame:view.frame,oldTick,play:false,mode:'change',picked:null};
  view.hint=null;
  document.body.classList.add('studying');
@@ -139,7 +140,7 @@ function closeStudy(){
 function pickPiece(coord){
  if(!study||study.play||!coord)return;
  const target=tutor.roster.find(q=>poseKey(tutor.location(stateShown(),q))===poseKey(coord));
- if(target){study.picked=target;if(tutor.impact(study.l.states,target)!==study.mode)study.mode='all';drawStudy()}
+ if(target){metrics.send('Piece Traced',{},study);study.picked=target;if(tutor.impact(study.l.states,target)!==study.mode)study.mode='all';drawStudy()}
 }
 function checkFocus(){
  const m=lessonFocus();if(!m)return true;
@@ -216,6 +217,7 @@ async function playStudy(){
  if(study===st&&st.play===run){st.play=false;drawStudy()}
 }
 function studyAction(k,v){
+ metrics.action(k,v);
  if(k==='walk'&&v==='play')return playStudy();
  if(study.play){study.play=false;drawStudy()}
  if(k==='exit-study'){
