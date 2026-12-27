@@ -6,11 +6,24 @@ The [development site](https://turnwise-cube-lab.nat-n.chatgpt.site/) is where c
 
 Request **sync to GitHub** in the CubeMage project when a version is ready. Include a version number if you want to release an earlier build. The initial import went onto the empty default branch. Use a pull request for subsequent releases.
 
-1. Read `SOURCE_REVISION` from GitHub's current `main`. It holds the full commit ID of the last imported development snapshot. Identify the saved site version and its source commit for the new release.
-2. Compare the two source commits under `dist/`, `tests/`, `tools/`, `AR.md`, `SOLVER.md` and `PAGES.md`. Include removals, asset changes and licence notices. Check the same paths against GitHub before replacing anything. Resolve any independent GitHub changes in the development project first, so a later sync cannot silently undo them.
-3. Create a release branch based on current `main`. Copy just those paths from the selected source commit. Keep the GitHub workflow, npm files, README and release instructions in GitHub. Leave out hosting metadata, local recordings, dependencies and credentials.
+1. Read [`SOURCE_REVISION`](../SOURCE_REVISION) from GitHub's current `main`. It holds the full commit ID of the last imported development snapshot. Identify the saved site version and its source commit for the new release.
+2. Compare the two source commits for the paths in the table below. Include removals, asset changes and licence notices. Check the corresponding GitHub paths for independent edits and reconcile those edits before replacing anything.
+3. Create a release branch from the current `main`. Copy the changed files to their GitHub destinations. Keep the workflow, npm files, README, licence, [branding notice](../branding.md), [analytics guide](analytics.md) and these release instructions in GitHub. Leave out hosting metadata, local recordings, dependencies and credentials.
 4. Run `npm ci` and `npm test` on Node 24. The pretest script runs `npm run build` to generate the public routes, sitemap and robots file before the same `dist/` directory goes to Pages. The camera replay that requires a local clip is optional. If the offline list is stale, regenerate it with `npm run pwa` in the development source and include the corrected snapshot. The deployed `dist/` should match the tested one.
 5. Update `SOURCE_REVISION` and open a PR describing the user-visible changes, development version, tests and any remaining device checks. Merge once the review and checks pass. A revision already in sync needs no new PR.
+
+### Sync paths
+
+| Development source | GitHub destination |
+| --- | --- |
+| `dist/`, `tests/`, `tools/` | Same paths |
+| `AR.md` | [`docs/ar.md`](ar.md) |
+| `SOLVER.md` | [`docs/solver.md`](solver.md) |
+| `PAGES.md` | [`docs/pages.md`](pages.md) |
+
+Keep the guides under `docs/` with lowercase names when syncing. Resolve links from each guide’s new location.
+
+### Rollback and retries
 
 To roll back, revert the release PR including its revision marker. To retry a deployment without changing code, run the Pages workflow on `main` from the Actions tab.
 

@@ -32,7 +32,7 @@ npm test
 
 After editing the app, run `npm run pwa` to refresh the launcher icons and offline file list. Commit the refreshed icons and service worker with the changes. The lesson pages and sitemap are generated automatically before testing and stay out of Git. Run a single check with `node tests/pwa.cjs` or `node tests/twin.cjs`.
 
-- [Camera tracking and Twin](AR.md) covers the perception pipeline, test scenes and optional local video replays.
-- [Solver](SOLVER.md) explains optimal search, the fast alternative and benchmarks.
-- [Public pages and practice metrics](PAGES.md) covers the static catalogue and how to interpret active time and completion events.
-- [Releases](RELEASING.md) describes the source sync, GitHub Pages and deployment checks.
+- [Camera tracking and Twin](docs/ar.md) covers the perception pipeline, test scenes and optional local video replays.
+- [Solver](docs/solver.md) explains optimal search, the fast alternative and benchmarks.
+- [Public pages and practice metrics](docs/pages.md) covers the static catalogue and how to interpret [active time and completion events](docs/analytics.md).
+- [Releases](docs/releasing.md) describes the source sync, GitHub Pages and deployment checks.
