@@ -37,12 +37,4 @@ After editing the app, run `npm run pwa` to refresh the launcher icons and offli
 - [Public pages and practice metrics](PAGES.md) covers the static catalogue and how to interpret active time and completion events.
 - [Releases](RELEASING.md) describes the source sync, GitHub Pages and deployment checks.
 
-## Data and offline use
-
-Only [cubemage.natn.io](https://cubemage.natn.io/) loads [Plausible](https://plausible.io/) for pageviews and [interaction metrics](ANALYTICS.md). These include control use, scan and solver outcomes, practice milestones, grouped move counts and sampled active time by mode and view. Preview and local sessions skip the tracker. Events exclude images, camera identifiers, cube states, move sequences and search text.
-
-Camera frames are processed in the browser. Practice history, lesson progress and settings stay in local storage. The solver can cache its search table in IndexedDB. The service worker caches the app's static assets. Check **Settings → Ready offline** before disconnecting.
-
-Opening a different domain gives you separate browser storage. Switching domains does not migrate existing practice history or installed shortcuts.
-
 Bundled third-party code, icons and fonts ship with their licence notices in [dist/vendor](dist/vendor/).
