@@ -36,5 +36,3 @@ After editing the app, run `npm run pwa` to refresh the launcher icons and offli
 - [Solver](SOLVER.md) explains optimal search, the fast alternative and benchmarks.
 - [Public pages and practice metrics](PAGES.md) covers the static catalogue and how to interpret active time and completion events.
 - [Releases](RELEASING.md) describes the source sync, GitHub Pages and deployment checks.
-
-Bundled third-party code, icons and fonts ship with their licence notices in [dist/vendor](dist/vendor/).
