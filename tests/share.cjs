@@ -13,6 +13,10 @@ const url = 'https://cubemage.natn.io/';
 assert.ok(head.includes(`<link rel="canonical" href="${url}">`));
 assert.equal(meta['og:url'], url);
 assert.equal(meta['og:type'], 'website');
+assert.equal(meta['og:site_name'], 'CubeMage');
+assert.match(meta['og:title'], /^CubeMage .*\bAR\b/);
+assert.match(meta['og:description'], /\bAR\b/);
+assert.match(meta['og:image:alt'], /clockwise arrow on the top layer/);
 assert.equal(meta['og:description'], meta.description);
 assert.equal(meta['twitter:card'], 'summary_large_image');
 for (const key of ['title', 'description', 'image', 'image:alt']) {
@@ -21,7 +25,7 @@ for (const key of ['title', 'description', 'image', 'image:alt']) {
 }
 
 const file = 'cubemage-share.jpg';
-assert.equal(meta['og:image'], url + file);
+assert.equal(meta['og:image'], url + file + '?v=2');
 assert.equal(meta['og:image:type'], 'image/jpeg');
 assert.ok(!shell().paths.includes(file), 'Social image should not delay offline installation');
 const jpeg = fs.readFileSync('dist/' + file);
