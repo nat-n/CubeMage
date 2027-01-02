@@ -2,7 +2,7 @@
 // media, puzzle history, platform endpoints or third-party requests.
 'use strict';
 /* release */
-const VERSION="52a536fcecf07a5a";
+const VERSION="b4e99c2e293040a4";
 const FILES=[
  "analytics.js",
  "app.js",
